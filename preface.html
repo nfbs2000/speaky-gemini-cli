@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>서문 | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link active" href="preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="part1/ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link" href="part1/ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="part1/ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="part1/ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="part1/ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link" href="part3/ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="part3/ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="part3/ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="part3/ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link" href="part6/ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="part6/ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="part6/ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="part6/ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link" href="part6/ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="part6/ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="part6/ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="part6/ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="part6/ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="part8/ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="part8/ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link" href="part8/ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="part8/ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="part9/ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="part9/ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="part9/ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link" href="part9/ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">시작</p>
+    <h1>서문</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><p>이 책은 <code>Gemini CLI</code>를 사용 설명서가 아니라 에이전트 런타임 해설서로 읽기 위한 한국어 강좌다. 기준이 되는 증거는 이 저장소의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli"><code>packages/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core"><code>packages/core</code></a>, <code>docs</code>, 그리고 구축자 관점의 <code>packages_dart</code> 코드다.</p>
+<p>이 책은 <code>Gemini CLI</code>를 “기능 묶음”이 아니라 하니스, 프롬프트 제어면, 도구 실행기, 권한 시스템, 컨텍스트 관리, 확장 시스템이 결합된 에이전트 운영체제로 읽는다. 독자는 다음 질문을 따라가면 된다.</p>
+<ol><li>어디서 시작하는가</li><li>무엇이 행동을 통제하는가</li><li>무엇이 기억하는가</li><li>무엇이 보호하는가</li><li>무엇이 확장되는가</li><li>구축자는 무엇을 가져갈 수 있는가</li></ol>
+<h2 id="확장판의-원칙">확장판의 원칙</h2>
+<p>이번 확장판은 7부 30장+보충+부록 구조로 <code>Gemini CLI</code>를 넓게 읽는다. 각 장은 추상적인 기능 설명에서 멈추지 않고, 같은 구조적 문제를 어느 파일과 타입이 담당하는가까지 내려간다.</p>
+<div class="table-wrap"><table><thead><tr><th>런타임 독해 관점</th><th>이 책에서의 Gemini CLI 해석</th></tr></thead><tbody><tr><td>제품을 기능이 아니라 운영 구조로 본다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/cli/src/gemini.tsx"><code>gemini.tsx</code></a>, <code>Config</code>, <code>GeminiClient</code>, <code>Scheduler</code>를 하나의 하니스로 읽는다</td></tr><tr><td>프롬프트를 긴 문자열이 아니라 제어 평면으로 본다</td><td><code>PromptProvider</code>, <code>snippets</code>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md"><code>GEMINI.md</code></a>, skill metadata가 합성되는 방식을 추적한다</td></tr><tr><td>컨텍스트를 길이가 아니라 계층과 압축으로 본다</td><td><code>ChatCompressionService</code>, context processors, tool output masking을 분리해 읽는다</td></tr><tr><td>안전을 승인 버튼이 아니라 아키텍처 층으로 본다</td><td><code>PolicyEngine</code>, sandbox managers, trusted folders, hooks, environment sanitization을 함께 본다</td></tr><tr><td>확장성을 옵션이 아니라 로더 문제로 본다</td><td>skills, extensions, MCP, agent loader, A2A remote agents를 로더/레지스트리로 읽는다</td></tr><tr><td>구축자 교훈을 추출한다</td><td>TypeScript upstream과 Dart 런타임 포트를 비교해 재사용 가능한 하니스 패턴을 뽑는다</td></tr></tbody></table></div>
+<h2 id="증거-규칙">증거 규칙</h2>
+<p>이 책은 해석을 하되, 해석과 증거를 섞지 않는다.</p>
+<div class="table-wrap"><table><thead><tr><th>수준</th><th>의미</th><th>허용하는 근거</th></tr></thead><tbody><tr><td><code>Confirmed</code></td><td>코드나 설정에서 직접 확인 가능한 사실</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli"><code>packages/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core"><code>packages/core</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/sdk"><code>packages/sdk</code></a>, <code>packages_dart</code> 파일</td></tr><tr><td><code>Observed</code></td><td>공식 문서나 사용자 흐름에서 관찰되는 동작</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/cli"><code>docs/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/core"><code>docs/core</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/reference"><code>docs/reference</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/hooks"><code>docs/hooks</code></a></td></tr><tr><td><code>Inferred</code></td><td>구조를 바탕으로 한 설계 해석</td><td>장별 시스템 지도, 런타임 패턴 비교, 빌더 takeaway</td></tr></tbody></table></div>
+<p>각 장의 <code>코드 앵커</code> 표는 <code>Confirmed</code>의 출발점이다. 줄 번호는 이 저장소의 현재 파일에서 자동으로 찾은 첫 번째 관련 위치다. 줄 번호가 바뀌어도 파일과 심볼을 기준으로 다시 찾을 수 있게 심볼 중심으로 적었다.</p>
+<h2 id="읽는-순서">읽는 순서</h2>
+<p>처음 읽는다면 1부, 2부, 5부를 먼저 읽으면 된다. <code>Gemini CLI</code>를 실제로 확장하려는 독자는 6부의 Skills, Extensions, Agents 장을 먼저 읽어도 좋다. 에이전트 제품을 직접 만들려는 독자는 7부와 <code>packages_dart</code> 연결 장을 읽으면 TypeScript upstream의 패턴이 다른 런타임으로 어떻게 재사용되는지 볼 수 있다.</p>
+<p>이 책은 공식 문서를 대체하지 않는다. 공식 문서가 “어떻게 쓰는가”를 설명한다면, 이 책은 “왜 이런 구조로 움직이는가”와 “구축자가 무엇을 배울 수 있는가”를 설명한다.</p></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>원고 경로</th><th>현재 fork 경로</th><th>링크</th></tr></thead>
+    <tbody><tr><td><code>gemini.tsx</code></td><td><code>packages/cli/src/gemini.tsx</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/cli/src/gemini.tsx">Latest</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>경로</th><th>Latest</th><th>Edition</th></tr></thead>
+    <tbody><tr><td><code>GEMINI.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/GEMINI.md">Edition</a></td></tr><tr><td><code>docs/cli</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/cli">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs/cli">Edition</a></td></tr><tr><td><code>docs/core</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/core">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs/core">Edition</a></td></tr><tr><td><code>docs/hooks</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/hooks">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs/hooks">Edition</a></td></tr><tr><td><code>docs/reference</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs/reference">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs/reference">Edition</a></td></tr><tr><td><code>packages/cli</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli">Edition</a></td></tr><tr><td><code>packages/cli/src/gemini.tsx</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/cli/src/gemini.tsx">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli/src/gemini.tsx">Edition</a></td></tr><tr><td><code>packages/core</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core">Edition</a></td></tr><tr><td><code>packages/sdk</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/sdk">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/sdk">Edition</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><span class="nav-card disabled"><span>이전</span><strong>없음</strong></span><a class="nav-card" href="part1/ch01.html"><span>다음</span><strong>1장: AI 코딩 에이전트의 전체 기술 스택</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>

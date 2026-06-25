@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2장: 도구 시스템 — 모델의 손이 되는 도구 계약 | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="../index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="../index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link" href="../preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link active" href="ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="../part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="../part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="../part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="../part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="../part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="../part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="../part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="../part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="../part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link" href="../part3/ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="../part3/ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="../part3/ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="../part3/ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="../part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="../part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="../part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="../part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="../part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="../part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="../part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="../part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="../part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link" href="../part6/ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="../part6/ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="../part6/ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="../part6/ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link" href="../part6/ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="../part6/ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="../part6/ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="../part6/ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="../part6/ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="../part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="../part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="../part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="../part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="../part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="../part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="../part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="../part8/ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="../part8/ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link" href="../part8/ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="../part8/ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="../part9/ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="../part9/ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="../part9/ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link" href="../part9/ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="../appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="../appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="../appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="../appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="../appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="../appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="../appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="../appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</p>
+    <h1>2장: 도구 시스템 — 모델의 손이 되는 도구 계약</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>를 에이전트 런타임의 구성 요소로 읽는다. 결론은 이 저장소의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli"><code>packages/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core"><code>packages/core</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a>, 필요 시 <code>packages_dart</code>에서 확인 가능한 증거에 고정한다.</p></blockquote>
+<h2 id="gemini-cli-코드로-읽기">Gemini CLI 코드로 읽기</h2>
+<p>이 장은 에이전트 런타임의 도구를 “기능 목록”이 아니라 모델과 런타임 사이의 호출 계약으로 읽는다.</p>
+<p>이 장에서는 기능 이름을 나열하는 데서 멈추지 않고, <code>Gemini CLI</code>가 실제로 어떤 파일과 타입으로 문제를 나누는지 따라간다. 공개 코드에서 확인 가능한 답만 <code>Confirmed</code>로 다룬다.</p>
+<h2 id="이-장의-질문">이 장의 질문</h2>
+<p>Gemini CLI에서 도구는 어디서 선언되고, 어떤 절차를 거쳐 실행 가능한 행동이 되는가?</p>
+<h2 id="시스템-지도">시스템 지도</h2>
+<div class="diagram"><pre class="mermaid">flowchart LR
+    Prompt[모델 function call] --&gt; Declaration[FunctionDeclaration]
+    Declaration --&gt; Tool[DeclarativeTool]
+    Tool --&gt; Invocation[ToolInvocation]
+    Invocation --&gt; Policy[Policy/Confirmation]
+    Policy --&gt; Execute[execute]
+    Execute --&gt; Result[ToolResult]</pre></div>
+<h2 id="코드-앵커">코드 앵커</h2>
+<div class="table-wrap"><table><thead><tr><th>앵커</th><th>위치</th><th>읽을 포인트</th></tr></thead><tbody><tr><td>공용 도구 선언</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts:16</code></a></td><td>모델에 노출되는 이름과 파라미터의 안정적인 표면이다.</td></tr><tr><td>도구 추상 클래스</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:462</code></a></td><td>검증, 확인, 실행을 분리하는 기본 계약이다.</td></tr><tr><td>레지스트리</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts:231</code></a></td><td>정적 도구, MCP 도구, discovery command 도구를 한 namespace로 묶는다.</td></tr><tr><td>도구 실행기</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/scheduler/tool-executor.ts"><code>packages/core/src/scheduler/tool-executor.ts:53</code></a></td><td>스케줄러가 실제 invocation을 수행하는 마지막 실행 경계다.</td></tr></tbody></table></div>
+<h2 id="런타임-의미">런타임 의미</h2>
+<p>Gemini CLI의 도구는 “함수 하나를 호출한다”로 끝나지 않는다. 모델에는 function declaration이 보이고, 런타임에는 <code>DeclarativeTool</code>과 <code>ToolInvocation</code>이 있다. 이 분리가 있어야 승인 UI, 정책 검사, diff 수정, 백그라운드 실행, structured result를 같은 실행 의미론 안에 넣을 수 있다.</p>
+<h2 id="강좌-확장-직접-따라-읽기">강좌 확장: 직접 따라 읽기</h2>
+<ul><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts</code></a>에서 모델에게 보이는</li></ul>
+<p>이름을 찾고 실제 구현 파일을 연결한다.</p>
+<ul><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>tools.ts</code></a>에서 <code>shouldConfirmExecute</code>, <code>execute</code>, <code>validateToolParams</code>의 분리</li></ul>
+<p>이유를 적는다.</p>
+<ul><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>tool-registry.ts</code></a>에서 discovery command가 일반 도구와 같은 레지스트리로</li></ul>
+<p>들어오는 흐름을 추적한다.</p>
+<h2 id="빌더-관점">빌더 관점</h2>
+<p>도구 시스템의 핵심은 도구 수가 아니다. 이름, 스키마, 검증, 승인, 실행, 결과가 각자 독립된 경계를 가지면서도 하나의 스케줄러가 다룰 수 있어야 한다.</p>
+<h2 id="요약">요약</h2>
+<ul><li><code>Confirmed</code>: 위 코드 앵커의 파일과 위치에서 직접 확인 가능한 구조를 기준으로</li></ul>
+<p>읽는다.</p>
+<ul><li><code>Observed</code>: 관련 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a> 문서는 사용자에게 약속된 의미를 확인하는 보조 증거로</li></ul>
+<p>쓴다.</p>
+<ul><li><code>Inferred</code>: 런타임 구조 해석은 설계 패턴을 뽑기 위한 관점이며, 코드 앵커와</li></ul>
+<p>분리해서 다룬다.</p>
+<hr />
+<h2 id="상세-해설">상세 해설</h2>
+<h3 id="2장-도구-시스템과-실행-계약">2장: 도구 시스템과 실행 계약</h3>
+<blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>의 실전 능력이 어디서 나오는지를 설명한다. 대상 독자는 &quot;모델이 똑똑하면 되는 것 아닌가?&quot;라는 질문을 넘어, 도구가 어떻게 정책과 승인까지 포함한 실행 계약이 되는지 알고 싶은 사람이다.</p></blockquote>
+<h3 id="이-장의-질문">이 장의 질문</h3>
+<p><code>Gemini CLI</code>에서 도구는 어떻게 &quot;함수 목록&quot;이 아니라 &quot;실행 프로토콜&quot;이 되는가?</p>
+<p>에이전트 제품에서 모델은 의도를 만든다. 하지만 실제로 파일을 읽고, 셸을 실행하고, 사용자에게 확인을 요구하고, 정책을 갱신하는 것은 도구 시스템이다. 그래서 도구가 허술하면 모델이 아무리 좋아도 제품은 금방 무너진다.</p>
+<h3 id="시스템-지도">시스템 지도</h3>
+<div class="diagram"><pre class="mermaid">flowchart LR
+    A[base-declarations.ts] --&gt; B[Declarative Tool]
+    B --&gt; C[ToolInvocation]
+    C --&gt; D[shouldConfirmExecute]
+    D --&gt; E[MessageBus / Policy]
+    E --&gt; F[Scheduler]
+    F --&gt; G[execute]
+    G --&gt; H[Policy Update]
+    I[ToolRegistry] --&gt; B
+    J[discovery command / MCP] --&gt; I</pre></div>
+<p><strong>그림 2-1.</strong> 도구는 선언, 등록, 승인, 실행, 정책 갱신으로 이어지는 전체 사슬로 존재한다. 어느 한 파일만 읽어서는 구조가 안 보인다.</p>
+<h3 id="코드-앵커">코드 앵커</h3>
+<h4 id="2-1-도구-이름은-내부-상수가-아니라-외부-계약이다">2.1 도구 이름은 내부 상수가 아니라 외부 계약이다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts</code></a>는 단순 상수 파일처럼 보이지만, 실은 도구 생태계의 공용 어휘 사전이다.</p>
+<ul><li>파일 시스템 도구: <code>glob</code>, <code>grep_search</code>, <code>list_directory</code>, <code>read_file</code></li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts:29-53</code></a>)</p>
+<ul><li>실행/편집 도구: <code>run_shell_command</code>, <code>write_file</code>, <code>replace</code></li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts:55-69</code></a>)</p>
+<ul><li>웹/계획/메모리/상호작용 도구: <code>google_web_search</code>, <code>save_memory</code>, <code>ask_user</code>,</li></ul>
+<p><code>enter_plan_mode</code>, <code>exit_plan_mode</code> (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts:71-125</code></a>)</p>
+<ul><li>에이전트 운영 도구: <code>activate_skill</code>, <code>update_topic</code>, <code>complete_task</code>, MCP</li></ul>
+<p>resource 도구 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts"><code>packages/core/src/tools/definitions/base-declarations.ts:101-143</code></a>)</p>
+<p>왜 중요할까. 이 이름들은 단지 TypeScript 내부 식별자가 아니다. 시스템 프롬프트, 정책 규칙, 문서, 모델 출력, 도구 선택 로직이 모두 같은 이름을 공유한다. 즉, 여기서의 이름은 API 이름에 가깝다. 한 번 잘못 정하면 코드보다 프롬프트와 정책이 더 많이 흔들린다.</p>
+<h4 id="2-2-실행의-최소-단위는-toolinvocation이다">2.2 실행의 최소 단위는 <code>ToolInvocation</code>이다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts</code></a>는 <code>ToolInvocation</code> 인터페이스를 통해 &quot;도구를 실행 가능한 호출&quot;로 다듬는 공통 규약을 정의한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:43-107</code></a>).</p>
+<p>표면을 보면 설계 의도가 선명하다.</p>
+<div class="table-wrap"><table><thead><tr><th>메서드</th><th>의미</th><th>왜 필요한가</th></tr></thead><tbody><tr><td><code>getDescription()</code></td><td>실행 전 설명</td><td>사용자와 UI가 의도를 이해할 수 있게 한다</td></tr><tr><td><code>toolLocations()</code></td><td>영향 경로</td><td>파일/리소스 범위를 추적하게 한다</td></tr><tr><td><code>shouldConfirmExecute()</code></td><td>승인 판단</td><td>정책과 사용자 확인을 실행 앞단에 편입한다</td></tr><tr><td><code>execute()</code></td><td>실제 실행</td><td>결과만이 아니라 live output도 내보낼 수 있다</td></tr><tr><td><code>getPolicyUpdateOptions()</code></td><td>정책 갱신 힌트</td><td>&quot;항상 허용&quot;을 좁은 규칙으로 저장하게 한다</td></tr></tbody></table></div>
+<p>즉, <code>ToolInvocation</code>은 함수 포인터가 아니다. 설명 가능하고, 위치 인지적이며, 정책 갱신까지 고려한 실행 단위다.</p>
+<p>실제 인터페이스도 그 의도를 그대로 드러낸다. 실행 함수 하나가 아니라 설명, 영향 위치, 확인, 실행, 정책 갱신 힌트가 한 호출 단위에 묶여 있다.</p>
+<pre class="code-block"><code class="language-typescript">export interface ToolInvocation&lt;
+  TParams extends object,
+  TResult extends ToolResult,
+&gt; {
+  params: TParams;
+
+  getDescription(): string;
+  getDisplayTitle?(): string;
+  getExplanation?(): string;
+
+  toolLocations(): ToolLocation[];
+
+  shouldConfirmExecute(
+    abortSignal: AbortSignal,
+    forcedDecision?: ForcedToolDecision,
+  ): Promise&lt;ToolCallConfirmationDetails | false&gt;;
+
+  execute(options: ExecuteOptions): Promise&lt;TResult&gt;;
+
+  getPolicyUpdateOptions?(
+    outcome: ToolConfirmationOutcome,
+  ): PolicyUpdateOptions | undefined;
+}</code></pre>
+<h4 id="2-3-확인은-ui-기능이-아니라-계약의-일부다">2.3 확인은 UI 기능이 아니라 계약의 일부다</h4>
+<p><code>BaseToolInvocation</code>은 도구 계약의 핵심 의미론을 기본 구현으로 제공한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:157-253</code></a>).</p>
+<p>특히 중요한 부분은 <code>shouldConfirmExecute()</code>다.</p>
+<ul><li><code>respectsAutoEdit</code>가 켜져 있고 현재 모드가 <code>AUTO_EDIT</code>면 확인을 생략한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:191-197</code></a>).</p>
+<ul><li>그렇지 않으면 메시지 버스를 통해 정책 결정을 가져온다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:199-200</code></a>).</p>
+<ul><li><code>allow</code>면 즉시 진행, <code>deny</code>면 예외, <code>ask_user</code>면 확인 상세를 반환한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:201-219</code></a>).</p>
+<p>이 구조가 좋은 이유는 확인 의미론이 UI 밖에 있기 때문이다. 확인 대화상자가 React Ink로 보이든, 헤드리스 실행기에서 다른 형식으로 보이든, 도구의 승인 semantics는 변하지 않는다. 즉 &quot;물어볼지 말지&quot;가 프런트엔드가 아니라 프로토콜에 박혀 있다.</p>
+<p>아래 소스가 그 경계다. <code>AUTO_EDIT</code>, 정책 결정, 사용자 확인이 모두 도구 호출의 사전 단계에서 처리된다.</p>
+<pre class="code-block"><code class="language-typescript">async shouldConfirmExecute(
+  abortSignal: AbortSignal,
+  forcedDecision?: ForcedToolDecision,
+): Promise&lt;ToolCallConfirmationDetails | false&gt; {
+  if (
+    this.respectsAutoEdit &amp;&amp;
+    this.getApprovalMode() === ApprovalMode.AUTO_EDIT &amp;&amp;
+    forcedDecision !== &#x27;ask_user&#x27;
+  ) {
+    return false;
+  }
+
+  const decision =
+    forcedDecision ?? (await this.getMessageBusDecision(abortSignal));
+  if (decision === &#x27;allow&#x27;) {
+    return false;
+  }
+
+  if (decision === &#x27;deny&#x27;) {
+    throw new Error(
+      `Tool execution for &quot;${
+        this._toolDisplayName || this._toolName
+      }&quot; denied by policy.`,
+    );
+  }
+
+  if (decision === &#x27;ask_user&#x27;) {
+    return this.getConfirmationDetails(abortSignal);
+  }
+
+  return this.getConfirmationDetails(abortSignal);
+}</code></pre>
+<h4 id="2-4-도구는-자기-문맥으로-정책을-좁힌다">2.4 도구는 자기 문맥으로 정책을 좁힌다</h4>
+<p><code>BaseToolInvocation.publishPolicyUpdate()</code>는 사용자가 <code>ProceedAlways</code> 또는 <code>ProceedAlwaysAndSave</code>를 택했을 때 메시지 버스로 정책 갱신을 발행한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:236-252</code></a>). 이때 도구는 <code>getPolicyUpdateOptions()</code>를 오버라이드해 자기 호출의 좁은 맥락을 실어 보낼 수 있다.</p>
+<p>이 설계는 상당히 정교하다. 정책 엔진이 셸, MCP, 파일 편집의 세부 문맥을 전부 직접 알 필요가 없다. 대신 각 도구가 &quot;이번 승인에서 무엇을 영속 규칙으로 저장할 가치가 있는지&quot;를 가장 잘 알고 있으므로, 좁은 힌트를 직접 내놓는다.</p>
+<h4 id="2-5-조립-시점에서-어떤-도구가-살아남는지도-중요하다">2.5 조립 시점에서 어떤 도구가 살아남는지도 중요하다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/config/config.ts"><code>packages/core/src/config/config.ts:createToolRegistry()</code></a>는 도구 시스템을 실제 런타임으로 묶는 관문이다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/config/config.ts"><code>packages/core/src/config/config.ts:3580-3739</code></a>).</p>
+<p>여기서 보이는 패턴은 세 가지다.</p>
+<ol><li><code>maybeRegister()</code>가 <code>coreTools</code> 설정을 읽어 도구별 활성화 여부를 결정한다</li></ol>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/config/config.ts"><code>packages/core/src/config/config.ts:3587-3612</code></a>).</p>
+<ol><li>ripgrep를 쓸 수 있으면 <code>RipGrepTool</code>, 아니면 경고를 남기고 <code>GrepTool</code>로</li></ol>
+<p>폴백한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/config/config.ts"><code>packages/core/src/config/config.ts:3625-3648</code></a>).</p>
+<ol><li>plan mode, tracker, memory manager, subagent 도구 같은 선택적 기능은 모두</li></ol>
+<p>별도 게이트 뒤에서 등록된다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/config/config.ts"><code>packages/core/src/config/config.ts:3684-3735</code></a>).</p>
+<p>즉, 도구는 &quot;항상 존재하는 목록&quot;이 아니라 현재 환경과 설정에 따라 조립되는 집합이다. 이 점은 시스템 프롬프트가 현재 활성 도구 목록을 읽는 이유와도 정확히 연결된다.</p>
+<h4 id="2-6-레지스트리는-도구-발견과-정렬의-정치학을-담당한다">2.6 레지스트리는 도구 발견과 정렬의 정치학을 담당한다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts</code></a>를 보면 레지스트리의 역할이 더 뚜렷해진다.</p>
+<ul><li><code>registerTool()</code>은 같은 이름이 오면 경고 후 덮어쓴다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts:271-279</code></a>).</p>
+<ul><li><code>sortTools()</code>는 내장 도구 -&gt; discovered tools -&gt; MCP tools 순으로 정렬하고,</li></ul>
+<p>MCP는 서버 이름 기준으로 묶는다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts:290-327</code></a>).</p>
+<ul><li><code>discoverAllTools()</code>는 이전에 발견한 도구를 지운 뒤 다시 발견한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts:354-358</code></a>).</p>
+<ul><li>discovery command는 샌드박스를 거쳐 실행되고, stdout/stderr 모두 10MB 크기</li></ul>
+<p>제한을 걸며, JSON 배열만 받아서 <code>DiscoveredTool</code>로 등록한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts:381-517</code></a>).</p>
+<p>이건 사소하지 않다. 외부에서 도구를 붙일 수 있게 허용하면서도, 발견 경로 자체를 샌드박스와 크기 제한 아래 두고, 결과 형식을 엄격하게 강제한다. 확장성을 열되, 런타임 무결성을 보호하는 전형적인 방식이다.</p>
+<h3 id="런타임-의미">런타임 의미</h3>
+<div class="table-wrap"><table><thead><tr><th>수준</th><th>내용</th><th>근거</th></tr></thead><tbody><tr><td><code>Confirmed</code></td><td>도구는 설명, 승인, 실행, 정책 갱신을 모두 포함한 호출 단위로 정의된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:43-107</code></a></td></tr><tr><td><code>Confirmed</code></td><td><code>AUTO_EDIT</code>는 도구 계약 내부에서 확인 생략 조건으로 처리된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts"><code>packages/core/src/tools/tools.ts:187-219</code></a></td></tr><tr><td><code>Confirmed</code></td><td>발견된 도구는 샌드박스를 거친 discovery command와 JSON 스키마를 통해 레지스트리에 들어온다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts"><code>packages/core/src/tools/tool-registry.ts:381-517</code></a></td></tr><tr><td><code>Inferred</code></td><td><code>Gemini CLI</code>는 도구를 capability가 아니라 governance 대상 capability로 취급한다</td><td>위 세 경로의 공통 패턴</td></tr></tbody></table></div>
+<p>이 장의 핵심은 &quot;실행&quot;보다 &quot;계약&quot;이다. <code>Gemini CLI</code>는 도구를 호출 가능한 함수로 풀어놓지 않는다. 어떤 이름으로 보일지, 어떤 조건에서 승인받을지, 무엇을 정책으로 남길지까지 미리 구조화한다.</p>
+<h3 id="구축자-교훈">구축자 교훈</h3>
+<h4 id="패턴-1-도구-이름을-api처럼-다뤄라">패턴 1: 도구 이름을 API처럼 다뤄라</h4>
+<p>도구 이름은 구현 내부 세부가 아니다. 프롬프트, 정책, 문서, 모델 출력이 모두 그 이름에 매달린다. 처음부터 공용 계약으로 취급해야 한다.</p>
+<h4 id="패턴-2-확인은-ui가-아니라-실행-프로토콜이어야-한다">패턴 2: 확인은 UI가 아니라 실행 프로토콜이어야 한다</h4>
+<p>확인을 프런트엔드에만 두면 채널이 바뀔 때 semantics가 깨진다. <code>Gemini CLI</code>처럼 도구 호출 자체가 승인 메커니즘을 품어야 한다.</p>
+<h4 id="패턴-3-확장된-도구도-같은-레지스트리-정치학-안에-넣어라">패턴 3: 확장된 도구도 같은 레지스트리 정치학 안에 넣어라</h4>
+<p>내장 도구, 발견 도구, MCP 도구가 서로 다른 규칙으로 섞이면 곧 혼란이 온다. 정렬 순서, 발견 방식, 크기 제한, 샌드박스 준비까지 모두 같은 레지스트리에서 처리해야 한다.</p>
+<h3 id="요약">요약</h3>
+<p><code>Gemini CLI</code>의 도구 시스템은 함수 묶음이 아니다. 이름 사전, 실행 호출 객체, 승인 의미론, 정책 갱신, 레지스트리 정렬, 발견 프로토콜이 하나의 연쇄 구조를 이룬다. 그래서 도구는 단순 capability가 아니라 통제 가능한 capability가 된다.</p>
+<p>다음 장에서는 이 도구들이 실제로 어떤 대화 루프와 이벤트 프로토콜 안에서 오케스트레이션되는지 본다.</p></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>원고 경로</th><th>현재 fork 경로</th><th>링크</th></tr></thead>
+    <tbody><tr><td><code>tool-registry.ts</code></td><td><code>packages/core/src/tools/tool-registry.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts">Latest</a></td></tr><tr><td><code>tools.ts</code></td><td><code>packages/core/src/tools/tools.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts">Latest</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>경로</th><th>Latest</th><th>Edition</th></tr></thead>
+    <tbody><tr><td><code>docs</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs">Edition</a></td></tr><tr><td><code>packages/cli</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli">Edition</a></td></tr><tr><td><code>packages/core</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core">Edition</a></td></tr><tr><td><code>packages/core/src/config/config.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/config/config.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/config/config.ts">Edition</a></td></tr><tr><td><code>packages/core/src/scheduler/tool-executor.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/scheduler/tool-executor.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/scheduler/tool-executor.ts">Edition</a></td></tr><tr><td><code>packages/core/src/tools/definitions/base-declarations.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/definitions/base-declarations.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/tools/definitions/base-declarations.ts">Edition</a></td></tr><tr><td><code>packages/core/src/tools/tool-registry.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tool-registry.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/tools/tool-registry.ts">Edition</a></td></tr><tr><td><code>packages/core/src/tools/tools.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/tools.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/tools/tools.ts">Edition</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><a class="nav-card" href="ch01.html"><span>이전</span><strong>1장: AI 코딩 에이전트의 전체 기술 스택</strong></a><a class="nav-card" href="ch03.html"><span>다음</span><strong>3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>

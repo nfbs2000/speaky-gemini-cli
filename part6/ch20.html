@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>20장: 에이전트 생성과 오케스트레이션 | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="../index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="../index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link" href="../preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="../part1/ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link" href="../part1/ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="../part1/ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="../part1/ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="../part1/ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="../part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="../part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="../part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="../part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="../part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="../part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="../part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="../part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="../part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link" href="../part3/ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="../part3/ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="../part3/ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="../part3/ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="../part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="../part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="../part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="../part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="../part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="../part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="../part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="../part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="../part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link active" href="ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link" href="ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="../part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="../part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="../part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="../part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="../part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="../part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="../part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="../part8/ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="../part8/ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link" href="../part8/ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="../part8/ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="../part9/ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="../part9/ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="../part9/ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link" href="../part9/ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="../appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="../appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="../appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="../appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="../appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="../appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="../appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="../appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">제6부: 고급 서브시스템</p>
+    <h1>20장: 에이전트 생성과 오케스트레이션</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>를 에이전트 런타임의 구성 요소로 읽는다. 결론은 이 저장소의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli"><code>packages/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core"><code>packages/core</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a>, 필요 시 <code>packages_dart</code>에서 확인 가능한 증거에 고정한다.</p></blockquote>
+<h2 id="gemini-cli-코드로-읽기">Gemini CLI 코드로 읽기</h2>
+<p>구조적 subagent 생성 장을 Gemini CLI의 AgentRegistry, AgentTool, Local/Remote invocation으로 번역한다.</p>
+<p>이 장에서는 기능 이름을 나열하는 데서 멈추지 않고, <code>Gemini CLI</code>가 실제로 어떤 파일과 타입으로 문제를 나누는지 따라간다. 공개 코드에서 확인 가능한 답만 <code>Confirmed</code>로 다룬다.</p>
+<h2 id="이-장의-질문">이 장의 질문</h2>
+<p>Gemini CLI에서 agent는 별도 제품인가, 아니면 도구로 호출되는 선언형 런타임인가?</p>
+<h2 id="시스템-지도">시스템 지도</h2>
+<div class="diagram"><pre class="mermaid">flowchart LR
+    Definition[agent markdown] --&gt; Loader[agentLoader]
+    Loader --&gt; Registry[AgentRegistry]
+    Registry --&gt; Tool[AgentTool]
+    Tool --&gt; Local[LocalSubagentInvocation]
+    Tool --&gt; Remote[RemoteAgentInvocation]</pre></div>
+<h2 id="코드-앵커">코드 앵커</h2>
+<div class="table-wrap"><table><thead><tr><th>앵커</th><th>위치</th><th>읽을 포인트</th></tr></thead><tbody><tr><td>agent loader</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts"><code>packages/core/src/agents/agentLoader.ts:319</code></a></td><td>agent markdown을 정의 객체로 바꾼다.</td></tr><tr><td>agent registry</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/registry.ts"><code>packages/core/src/agents/registry.ts:47</code></a></td><td>agent 정의와 동적 policy rule을 보관한다.</td></tr><tr><td>agent tool</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agent-tool.ts"><code>packages/core/src/agents/agent-tool.ts:40</code></a></td><td>agent를 모델 호출 가능한 도구로 노출한다.</td></tr><tr><td>local invocation</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/local-invocation.ts"><code>packages/core/src/agents/local-invocation.ts:50</code></a></td><td>로컬 서브에이전트 실행 경계다.</td></tr></tbody></table></div>
+<h2 id="런타임-의미">런타임 의미</h2>
+<p>Gemini CLI의 agent는 별도 대화방이라기보다 도구화된 실행 단위다. markdown 정의가 registry에 올라가고, 모델에는 delegate tool처럼 보이며, 실제 실행은 local 또는 remote invocation으로 분기한다.</p>
+<h2 id="강좌-확장-직접-따라-읽기">강좌 확장: 직접 따라 읽기</h2>
+<ul><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/cli/src/gemini.tsx"><code>.gemini/agents/*.md</code></a> 하나를 열어 frontmatter와 본문이 어떻게 정의로 바뀌는지</li></ul>
+<p>추적한다.</p>
+<ul><li><code>AgentTool</code>의 schema를 읽고 모델이 agent를 호출할 때 필요한 인자를 확인한다.</li><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/registry.ts"><code>registry.ts</code></a>에서 agent별 policy rule이 추가되는 지점을 찾는다.</li></ul>
+<h2 id="빌더-관점">빌더 관점</h2>
+<p>서브에이전트는 병렬성보다 경계가 중요하다. 정의, 권한, 실행 컨텍스트가 분리되어야 한다.</p>
+<h2 id="요약">요약</h2>
+<ul><li><code>Confirmed</code>: 위 코드 앵커의 파일과 위치에서 직접 확인 가능한 구조를 기준으로</li></ul>
+<p>읽는다.</p>
+<ul><li><code>Observed</code>: 관련 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a> 문서는 사용자에게 약속된 의미를 확인하는 보조 증거로</li></ul>
+<p>쓴다.</p>
+<ul><li><code>Inferred</code>: 런타임 구조 해석은 설계 패턴을 뽑기 위한 관점이며, 코드 앵커와</li></ul>
+<p>분리해서 다룬다.</p>
+<hr />
+<h2 id="상세-해설">상세 해설</h2>
+<h3 id="8장-서브에이전트-모델-라우팅-원격-에이전트">8장: 서브에이전트, 모델 라우팅, 원격 에이전트</h3>
+<blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>가 단일 모델 단일 루프를 넘어서는 지점을 다룬다. 대상 독자는 specialist subagent, model routing, remote agent 같은 고급 서브시스템이 어떤 공통 실행 의미론 위에서 붙는지 알고 싶은 사람이다.</p></blockquote>
+<h3 id="이-장의-질문">이 장의 질문</h3>
+<p><code>Gemini CLI</code>는 어떻게 하나의 세션 안에서 여러 모델 전략과 여러 에이전트 역할을 공존시키는가?</p>
+<p>겉으로 보면 이 장은 세 가지 주제를 섞는 것처럼 보인다.</p>
+<ul><li>모델 라우팅</li><li>서브에이전트</li><li>원격 에이전트</li></ul>
+<p>하지만 실제로는 하나의 질문으로 묶인다. &quot;현재 작업을 누가, 어떤 모델로, 어떤 컨텍스트에서 처리할 것인가&quot;라는 질문이다.</p>
+<h3 id="시스템-지도">시스템 지도</h3>
+<div class="diagram"><pre class="mermaid">flowchart TD
+    A[Main Request] --&gt; B[ModelRouterService]
+    B --&gt; C[Selected Model]
+    C --&gt; D[Main Agent Loop]
+    D --&gt; E[Agent Tool]
+    E --&gt; F[AgentLoader Definition]
+    F --&gt; G[Local Agent or Remote Agent]
+    G --&gt; H[scheduleAgentTools]
+    H --&gt; I[Shared Scheduler Semantics]</pre></div>
+<p><strong>그림 8-1.</strong> 모델 선택과 에이전트 위임은 서로 다른 기능처럼 보이지만, 실제로는 동일한 실행 평면 위에 붙는다. 둘 다 &quot;현재 작업을 누가 처리할 것인가&quot;의 문제다.</p>
+<h3 id="코드-앵커">코드 앵커</h3>
+<h4 id="8-1-모델-라우팅은-전략-체인으로-설계되어-있다">8.1 모델 라우팅은 전략 체인으로 설계되어 있다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/routing/modelRouterService.ts"><code>packages/core/src/routing/modelRouterService.ts</code></a>는 라우팅을 giant if/else가 아니라 전략 체인으로 조립한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/routing/modelRouterService.ts"><code>packages/core/src/routing/modelRouterService.ts:39-67</code></a>).</p>
+<p>기본 순서는 다음과 같다.</p>
+<ol><li>fallback</li><li>override</li><li>approval mode</li><li>optional Gemma classifier</li><li>generic classifier</li><li>numerical classifier</li><li>default strategy</li></ol>
+<p>이 순서가 중요한 이유는 단순하다. 라우팅에는 서로 다른 종류의 이유가 섞여 있다.</p>
+<ul><li>운영 예외</li><li>강제 override</li><li>현재 모드에 의한 강제</li><li>분류기 기반 판단</li><li>마지막 기본 모델</li></ul>
+<p>이걸 한 규칙 엔진에 눌러 담기보다 체인으로 나누는 편이 더 읽기 쉽고 확장도 쉽다.</p>
+<p>실제 소스도 이 순서를 데이터처럼 조립한다. 새 전략을 끼워 넣어도 전체 라우터를 거대한 조건문으로 바꾸지 않아도 된다.</p>
+<pre class="code-block"><code class="language-typescript">private initializeDefaultStrategy(): TerminalStrategy {
+  const strategies: RoutingStrategy[] = [];
+
+  strategies.push(new FallbackStrategy());
+  strategies.push(new OverrideStrategy());
+
+  strategies.push(new ApprovalModeStrategy());
+
+  if (this.config.getGemmaModelRouterSettings()?.enabled) {
+    strategies.push(new GemmaClassifierStrategy());
+  }
+
+  strategies.push(new ClassifierStrategy());
+  strategies.push(new NumericalClassifierStrategy());
+
+  const terminalStrategy = new DefaultStrategy();
+
+  return new CompositeStrategy(
+    [...strategies, terminalStrategy],
+    &#x27;agent-router&#x27;,
+  );
+}</code></pre>
+<h4 id="8-2-라우팅은-관측-가능한-메타결정이다">8.2 라우팅은 관측 가능한 메타결정이다</h4>
+<p><code>route()</code>는 실제 decision을 만든 뒤 디버그 로그만 남기지 않는다. <code>ModelRoutingEvent</code>를 통해 선택 모델, source, latency, reasoning, 실패 여부, approval mode, numerical routing 설정까지 남긴다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/routing/modelRouterService.ts"><code>packages/core/src/routing/modelRouterService.ts:75-134</code></a>).</p>
+<p>이건 매우 좋은 습관이다. 라우팅은 모델 응답보다 한 단계 위의 메타결정이기 때문에, 결과가 이상할 때 사후 추적 가능해야 한다. 즉, 라우팅도 observability 대상이다.</p>
+<p>그래서 <code>route()</code>는 성공/실패와 무관하게 <code>finally</code>에서 라우팅 이벤트를 기록한다.</p>
+<pre class="code-block"><code class="language-typescript">try {
+  decision = await this.strategy.route(
+    context,
+    this.config,
+    this.config.getBaseLlmClient(),
+    this.config.getLocalLiteRtLmClient(),
+  );
+} catch (e) {
+  failed = true;
+  error_message = e instanceof Error ? e.message : String(e);
+  decision = {
+    model: this.config.getModel(),
+    metadata: {
+      source: &#x27;router-exception&#x27;,
+      latencyMs: Date.now() - startTime,
+      reasoning: &#x27;An exception occurred during routing.&#x27;,
+      error: error_message,
+    },
+  };
+} finally {
+  const event = new ModelRoutingEvent(
+    decision?.model || &#x27;unknown&#x27;,
+    decision?.metadata?.source || &#x27;unknown&#x27;,
+    decision?.metadata?.latencyMs || 0,
+    decision?.metadata?.reasoning,
+    failed,
+    error_message,
+    this.config.getApprovalMode(),
+    enableNumericalRouting,
+    classifierThreshold,
+  );
+  logModelRouting(this.config, event);
+}</code></pre>
+<h4 id="8-3-공식-문서의-specialists-설명은-구현과-잘-맞는다">8.3 공식 문서의 &quot;specialists&quot; 설명은 구현과 잘 맞는다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/core/subagents.md"><code>docs/core/subagents.md</code></a>는 subagent를 main Gemini session 안에서 일하는 specialist로 설명한다. focused context, specialized tools, independent context window를 강조하며, 자동 위임과 <code>@name</code> 강제 위임 문법까지 소개한다.</p>
+<p>이 설명은 구현 관점과 모순되지 않는다. 오히려 깔끔하게 맞물린다.</p>
+<ul><li>사용자 관점: specialist에게 위임한다</li><li>런타임 관점: 별도 context loop와 제한된 tool surface를 가진 agent tool을</li></ul>
+<p>호출한다</p>
+<p>즉, 문서의 &quot;specialist&quot;라는 말은 단순 비유가 아니다. 실제 구조가 그 방향으로 설계돼 있다.</p>
+<h4 id="8-4-서브에이전트도-같은-스케줄러-의미론을-재사용한다">8.4 서브에이전트도 같은 스케줄러 의미론을 재사용한다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agent-scheduler.ts"><code>packages/core/src/agents/agent-scheduler.ts</code></a>의 <code>scheduleAgentTools()</code>는 메인 런타임과 다른 새로운 스케줄러를 만들지 않는다. 대신 기존 <code>Scheduler</code>에 agent-specific <code>toolRegistry</code>, <code>promptRegistry</code>, <code>resourceRegistry</code>를 주입해 재사용한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agent-scheduler.ts"><code>packages/core/src/agents/agent-scheduler.ts:50-92</code></a>).</p>
+<p>이건 상당히 중요하다. 멀티에이전트 시스템에서 흔한 실수는 메인 루프와 서브 루프에 서로 다른 확인/진행률/취소 semantics를 만드는 것이다. <code>Gemini CLI</code>는 그 길을 택하지 않는다. 컨텍스트는 좁아지되 실행 의미론은 공유한다.</p>
+<p>서브에이전트 도구 실행도 새 실행기를 만들지 않고 <code>Scheduler</code>를 다시 구성한다. 다른 점은 agent-specific registry와 <code>schedulerId</code>, <code>subagent</code>, <code>parentCallId</code>를 넘긴다는 점이다.</p>
+<pre class="code-block"><code class="language-typescript">const schedulerContext = {
+  config,
+  promptId: config.promptId,
+  toolRegistry,
+  promptRegistry: promptRegistry ?? config.getPromptRegistry(),
+  resourceRegistry: resourceRegistry ?? config.getResourceRegistry(),
+  messageBus: toolRegistry.messageBus,
+  geminiClient: config.geminiClient,
+  sandboxManager: config.sandboxManager,
+};
+
+const scheduler = new Scheduler({
+  context: schedulerContext,
+  messageBus: toolRegistry.messageBus,
+  getPreferredEditor: getPreferredEditor ?? (() =&gt; undefined),
+  schedulerId,
+  subagent,
+  parentCallId,
+  onWaitingForConfirmation,
+});
+
+try {
+  return await scheduler.schedule(requests, signal);
+} finally {
+  scheduler.dispose();
+}</code></pre>
+<h4 id="8-5-에이전트는-선언형-자산으로-로드된다">8.5 에이전트는 선언형 자산으로 로드된다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts"><code>packages/core/src/agents/agentLoader.ts</code></a>는 로컬/원격 에이전트 정의를 zod 스키마로 검증한다.</p>
+<p>로컬 에이전트 스키마는 다음을 포함한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts"><code>packages/core/src/agents/agentLoader.ts:87-111</code></a>).</p>
+<ul><li>slug 형태 이름</li><li>설명과 선택적 display name</li><li>tool allowlist</li><li><code>mcp_servers</code></li><li>model, temperature, max_turns, timeout_mins</li></ul>
+<p>원격 에이전트 쪽은 더 흥미롭다.</p>
+<ul><li>다양한 auth schema를 검증한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts"><code>packages/core/src/agents/agentLoader.ts:117-196</code></a>)</p>
+<ul><li><code>agent_card_url</code> 또는 <code>agent_card_json</code> 기반 원격 agent 정의를 허용한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts"><code>packages/core/src/agents/agentLoader.ts:198-233</code></a>)</p>
+<p>즉, 에이전트는 코드 안의 하드코딩된 클래스가 아니다. 파일로 선언되고, 스키마로 검증되며, 필요하면 원격 카드까지 읽는 배포 단위다.</p>
+<h4 id="8-6-이-구조는-결국-플랫폼화-의-징후다">8.6 이 구조는 결국 &quot;플랫폼화&quot;의 징후다</h4>
+<p>이 장의 세 축을 한 문장으로 묶으면 이렇다.</p>
+<ul><li>라우터는 누가 처리할지 결정한다.</li><li>서브에이전트는 역할을 분리한다.</li><li>agent loader는 그 역할을 선언형 자산으로 만든다.</li></ul>
+<p>이는 단순히 기능이 많다는 뜻이 아니다. <code>Gemini CLI</code>가 점점 &quot;한 모델이 모든 걸 하는 CLI&quot;에서 &quot;여러 실행 주체를 조율하는 에이전트 플랫폼&quot;으로 이동하고 있다는 신호다.</p>
+<h3 id="런타임-의미">런타임 의미</h3>
+<div class="table-wrap"><table><thead><tr><th>수준</th><th>내용</th><th>근거</th></tr></thead><tbody><tr><td><code>Confirmed</code></td><td>모델 라우팅은 fallback -&gt; override -&gt; approval mode -&gt; classifiers -&gt; default 순의 전략 체인이다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/routing/modelRouterService.ts"><code>packages/core/src/routing/modelRouterService.ts:39-67</code></a></td></tr><tr><td><code>Confirmed</code></td><td>라우팅 결과는 reasoning과 latency까지 포함해 별도 이벤트로 기록된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/routing/modelRouterService.ts"><code>packages/core/src/routing/modelRouterService.ts:75-134</code></a></td></tr><tr><td><code>Observed</code></td><td>공식 문서는 subagent를 specialist with independent context window로 설명한다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/core/subagents.md"><code>docs/core/subagents.md</code></a></td></tr><tr><td><code>Confirmed</code></td><td>서브에이전트 도구 실행은 메인 런타임과 같은 <code>Scheduler</code> 의미론을 재사용한다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agent-scheduler.ts"><code>packages/core/src/agents/agent-scheduler.ts:50-92</code></a></td></tr><tr><td><code>Confirmed</code></td><td>로컬/원격 agent는 zod 스키마 기반으로 선언형 로드된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts"><code>packages/core/src/agents/agentLoader.ts:50-233</code></a></td></tr><tr><td><code>Inferred</code></td><td><code>Gemini CLI</code>는 이미 도구형 CLI를 넘어 작은 agent platform의 방향성을 가진다</td><td>라우팅 + subagent + loader 구조 종합 해석</td></tr></tbody></table></div>
+<h3 id="구축자-교훈">구축자 교훈</h3>
+<h4 id="패턴-1-라우팅은-전략-체인으로-두어라">패턴 1: 라우팅은 전략 체인으로 두어라</h4>
+<p>운영 예외, 강제 override, classifier 판단을 하나의 거대한 if문으로 합치면 곧 수정이 어려워진다. 체인 구조가 낫다.</p>
+<h4 id="패턴-2-서브에이전트는-새-의미론을-만들지-말고-기존-의미론을-재사용하라">패턴 2: 서브에이전트는 새 의미론을 만들지 말고 기존 의미론을 재사용하라</h4>
+<p>메인과 다른 확인/취소/진행률 모델을 가진 서브에이전트는 운영을 빠르게 복잡하게 만든다.</p>
+<h4 id="패턴-3-에이전트를-코드-객체가-아니라-선언형-자산으로-다뤄라">패턴 3: 에이전트를 코드 객체가 아니라 선언형 자산으로 다뤄라</h4>
+<p>파일 기반 정의와 스키마 검증이 있어야 배포, 교체, 팀 공유가 쉬워진다.</p>
+<h3 id="요약">요약</h3>
+<p><code>Gemini CLI</code>의 고급 서브시스템은 임시 기능 모음이 아니다. 전략 체인 기반 모델 라우팅, shared scheduler semantics를 따르는 서브에이전트, 선언형 local/remote agent loading이 함께 움직인다. 그래서 이 시스템은 점점 에이전트 플랫폼의 성격을 띠게 된다.</p>
+<p>다음 장에서는 지금까지 본 모든 층을 묶어, <code>Gemini CLI</code>가 에이전트 빌더에게 남기는 실제 패턴을 추출한다.</p></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>원고 경로</th><th>현재 fork 경로</th><th>링크</th></tr></thead>
+    <tbody><tr><td><code>gemini</code></td><td><code>packages/cli/src/gemini.tsx</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/cli/src/gemini.tsx">Latest</a></td></tr><tr><td><code>registry.ts</code></td><td><code>packages/core/src/agents/registry.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/registry.ts">Latest</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>경로</th><th>Latest</th><th>Edition</th></tr></thead>
+    <tbody><tr><td><code>docs</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs">Edition</a></td></tr><tr><td><code>docs/core/subagents.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/core/subagents.md">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs/core/subagents.md">Edition</a></td></tr><tr><td><code>packages/cli</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli">Edition</a></td></tr><tr><td><code>packages/cli/src/gemini.tsx</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/cli/src/gemini.tsx">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli/src/gemini.tsx">Edition</a></td></tr><tr><td><code>packages/core</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core">Edition</a></td></tr><tr><td><code>packages/core/src/agents/agent-scheduler.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agent-scheduler.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/agents/agent-scheduler.ts">Edition</a></td></tr><tr><td><code>packages/core/src/agents/agent-tool.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agent-tool.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/agents/agent-tool.ts">Edition</a></td></tr><tr><td><code>packages/core/src/agents/agentLoader.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/agentLoader.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/agents/agentLoader.ts">Edition</a></td></tr><tr><td><code>packages/core/src/agents/local-invocation.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/local-invocation.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/agents/local-invocation.ts">Edition</a></td></tr><tr><td><code>packages/core/src/agents/registry.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/agents/registry.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/agents/registry.ts">Edition</a></td></tr><tr><td><code>packages/core/src/routing/modelRouterService.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/routing/modelRouterService.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/routing/modelRouterService.ts">Edition</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><a class="nav-card" href="../part5/ch19.html"><span>이전</span><strong>19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</strong></a><a class="nav-card" href="ch20b.html"><span>다음</span><strong>20b장: 팀과 멀티프로세스 협업</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>
