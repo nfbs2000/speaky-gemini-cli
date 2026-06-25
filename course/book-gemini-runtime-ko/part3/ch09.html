@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가 | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="../index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="../index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link" href="../preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="../part1/ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link" href="../part1/ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="../part1/ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="../part1/ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="../part1/ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="../part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="../part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="../part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="../part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="../part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="../part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="../part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="../part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="../part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link active" href="ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="../part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="../part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="../part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="../part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="../part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="../part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="../part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="../part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="../part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link" href="../part6/ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="../part6/ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="../part6/ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="../part6/ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link" href="../part6/ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="../part6/ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="../part6/ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="../part6/ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="../part6/ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="../part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="../part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="../part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="../part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="../part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="../part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="../part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="../part8/ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="../part8/ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link" href="../part8/ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="../part8/ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="../part9/ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="../part9/ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="../part9/ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link" href="../part9/ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="../appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="../appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="../appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="../appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="../appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="../appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="../appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="../appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">제3부: 컨텍스트 관리 — 1M 토큰 아레나</p>
+    <h1>9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>를 에이전트 런타임의 구성 요소로 읽는다. 결론은 이 저장소의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli"><code>packages/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core"><code>packages/core</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a>, 필요 시 <code>packages_dart</code>에서 확인 가능한 증거에 고정한다.</p></blockquote>
+<h2 id="gemini-cli-코드로-읽기">Gemini CLI 코드로 읽기</h2>
+<p>컨텍스트 압축을 토큰 길이 문제가 아니라 대화 상태 보존 문제로 읽는다.</p>
+<p>이 장에서는 기능 이름을 나열하는 데서 멈추지 않고, <code>Gemini CLI</code>가 실제로 어떤 파일과 타입으로 문제를 나누는지 따라간다. 공개 코드에서 확인 가능한 답만 <code>Confirmed</code>로 다룬다.</p>
+<h2 id="이-장의-질문">이 장의 질문</h2>
+<p>Gemini CLI는 긴 대화에서 어떤 기준으로 히스토리를 요약하고 잘라내는가?</p>
+<h2 id="시스템-지도">시스템 지도</h2>
+<div class="diagram"><pre class="mermaid">flowchart LR
+    History[chat history] --&gt; Split[findCompressSplitPoint]
+    Split --&gt; Summary[ChatCompressionService]
+    Summary --&gt; Token[budget]
+    Token --&gt; NewHistory[compressed history]</pre></div>
+<h2 id="코드-앵커">코드 앵커</h2>
+<div class="table-wrap"><table><thead><tr><th>앵커</th><th>위치</th><th>읽을 포인트</th></tr></thead><tbody><tr><td>압축 split</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/chatCompressionService.ts"><code>packages/core/src/context/chatCompressionService.ts:60</code></a></td><td>function call 경계를 보존하며 압축 위치를 찾는다.</td></tr><tr><td>압축 서비스</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/chatCompressionService.ts"><code>packages/core/src/context/chatCompressionService.ts:237</code></a></td><td>히스토리 압축의 주 실행 단위다.</td></tr><tr><td>압축 프롬프트</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/prompts.ts"><code>packages/core/src/core/prompts.ts:40</code></a></td><td>요약 모델에게 전달되는 별도 지침이다.</td></tr><tr><td>압축 이벤트</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/turn.ts"><code>packages/core/src/core/turn.ts:167</code></a></td><td>압축 상태가 턴 이벤트로 노출된다.</td></tr></tbody></table></div>
+<h2 id="런타임-의미">런타임 의미</h2>
+<p>자동 컴팩션은 “오래된 텍스트 삭제”가 아니라 도구 호출과 응답의 짝, 최신 맥락, 요약 가능성을 함께 고려하는 상태 변환이다. Gemini CLI는 split point와 compression service를 분리해 이 판단을 테스트 가능한 단위로 만든다.</p>
+<h2 id="강좌-확장-직접-따라-읽기">강좌 확장: 직접 따라 읽기</h2>
+<ul><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/chatCompressionService.test.ts"><code>chatCompressionService.test.ts</code></a>에서 function call 직전/직후 split이 어떻게</li></ul>
+<p>다뤄지는지 확인한다.</p>
+<ul><li><code>getCompressionPrompt()</code>를 읽고 요약이 보존해야 하는 정보 종류를 표시한다.</li><li><code>Turn</code>의 compression event가 UI나 JSON output으로 어떻게 전달될 수 있는지</li></ul>
+<p>추적한다.</p>
+<h2 id="빌더-관점">빌더 관점</h2>
+<p>압축은 모델 비용 최적화가 아니라 기억 품질 관리다.</p>
+<h2 id="요약">요약</h2>
+<ul><li><code>Confirmed</code>: 위 코드 앵커의 파일과 위치에서 직접 확인 가능한 구조를 기준으로</li></ul>
+<p>읽는다.</p>
+<ul><li><code>Observed</code>: 관련 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a> 문서는 사용자에게 약속된 의미를 확인하는 보조 증거로</li></ul>
+<p>쓴다.</p>
+<ul><li><code>Inferred</code>: 런타임 구조 해석은 설계 패턴을 뽑기 위한 관점이며, 코드 앵커와</li></ul>
+<p>분리해서 다룬다.</p>
+<hr />
+<h2 id="상세-해설">상세 해설</h2>
+<h3 id="5장-gemini-md-계층형-메모리-압축">5장: <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md"><code>GEMINI.md</code></a>, 계층형 메모리, 압축</h3>
+<blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>가 무엇을 기억하고, 긴 대화를 어떻게 버티는지 다룬다. 대상 독자는 컨텍스트 관리 문제를 &quot;윈도우 크기&quot;가 아니라 &quot;계층과 개입 시점&quot;의 문제로 이해하고 싶은 사람이다.</p></blockquote>
+<h3 id="이-장의-질문">이 장의 질문</h3>
+<p><code>Gemini CLI</code>는 메모리와 압축을 어떻게 분리하고, 각각을 어떻게 통제하는가?</p>
+<p>이 질문이 중요한 이유는 간단하다. 많은 에이전트 구현이 메모리와 압축을 한 덩어리로 다룬다. 하지만 실제로 둘은 전혀 다른 문제다.</p>
+<ul><li>메모리: 어떤 지침을 기본 컨텍스트로 주입할 것인가</li><li>압축: 대화가 길어졌을 때 무엇을 줄이고 무엇을 남길 것인가</li></ul>
+<p><code>Gemini CLI</code>는 이 둘을 분리한다. 그 덕분에 초기 지침 설계와 장기 세션 운영이 서로 다른 계층에서 다뤄진다.</p>
+<h3 id="시스템-지도">시스템 지도</h3>
+<div class="diagram"><pre class="mermaid">flowchart TD
+    A[Global Memory] --&gt; M[MemoryContextManager]
+    B[Extension Memory] --&gt; M
+    C[Project Memory] --&gt; M
+    D[User Project Memory] --&gt; M
+    E[MCP Instructions] --&gt; M
+    M --&gt; P[System Instruction]
+    P --&gt; G[GeminiChat]
+    G --&gt; H[History]
+    H --&gt; C1[AgentHistoryProvider]
+    H --&gt; C2[ChatCompressionService]
+    H --&gt; C3[ToolOutputMaskingService]</pre></div>
+<p><strong>그림 5-1.</strong> 메모리는 시스템 인스트럭션 쪽에서 작동하고, 압축은 이미 진행 중인 대화 히스토리에 개입한다. 둘은 연결되지만 같은 기능이 아니다.</p>
+<h3 id="코드-앵커">코드 앵커</h3>
+<h4 id="5-1-메모리는-네-계층에서-병렬로-수집된다">5.1 메모리는 네 계층에서 병렬로 수집된다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:49-65</code></a>는 메모리 수집 구조를 매우 직설적으로 보여 준다. <code>discoverMemoryPaths()</code>는 아래 네 계층을 병렬로 모은다.</p>
+<ol><li>global memory</li><li>extension memory</li><li>project environment memory</li><li>user project memory</li></ol>
+<p>여기서 결정적으로 중요한 조건이 하나 있다. project memory는 trusted folder일 때만 읽는다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:55-60</code></a>). 즉, 로컬 프로젝트의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md"><code>GEMINI.md</code></a>는 강력한 지시 입력이지만, 신뢰되지 않은 폴더에서는 애초에 기본 컨텍스트에 들어가지 않는다.</p>
+<p>이건 단순 편의 기능이 아니다. 프롬프트 인젝션과 로컬 지침 오염에 대한 명백한 방어선이다.</p>
+<p>핵심 소스는 이 조건을 숨기지 않는다. 네 계층을 병렬로 찾되, project memory만은 trusted folder 여부를 먼저 통과해야 한다.</p>
+<pre class="code-block"><code class="language-typescript">private async discoverMemoryPaths() {
+  const [global, extension, project, userProjectMemory] = await Promise.all([
+    getGlobalMemoryPaths(),
+    Promise.resolve(
+      getExtensionMemoryPaths(this.config.getExtensionLoader()),
+    ),
+    this.config.isTrustedFolder()
+      ? getEnvironmentMemoryPaths(
+          [...this.config.getWorkspaceContext().getDirectories()],
+          this.config.getMemoryBoundaryMarkers(),
+        )
+      : Promise.resolve([]),
+    getUserProjectMemoryPaths(this.config.storage.getProjectMemoryDir()),
+  ]);
+
+  return { global, extension, project, userProjectMemory };
+}</code></pre>
+<h4 id="5-2-파일-단위가-아니라-파일-정체성으로-중복을-제거한다">5.2 파일 단위가 아니라 파일 정체성으로 중복을 제거한다</h4>
+<p><code>loadMemoryContents()</code>는 흥미로운 디테일을 품고 있다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:67-106</code></a>).</p>
+<ul><li>먼저 문자열 경로 중복을 제거한다 (<code>73-80</code>).</li><li>그 다음 <code>deduplicatePathsByFileIdentity()</code>로 파일 정체성 기준 중복 제거를 한다</li></ul>
+<p>(<code>82-84</code>).</p>
+<ul><li><code>readGeminiMdFiles()</code>로 실제 내용을 읽고, 로드된 경로와 file identity를</li></ul>
+<p>캐시한다 (<code>86-103</code>).</p>
+<p>이 설계는 작은 디테일처럼 보이지만, 대규모 저장소와 대소문자 민감도가 다른 파일시스템을 생각하면 매우 실전적이다. <code>Gemini CLI</code>는 메모리를 낭만적으로 &quot;문서를 읽는다&quot; 수준으로 다루지 않는다. 실제 파일시스템 조건을 고려한 로더로 취급한다.</p>
+<h4 id="5-3-프로젝트-메모리는-mcp-지침과-합쳐진다">5.3 프로젝트 메모리는 MCP 지침과 합쳐진다</h4>
+<p><code>categorizeMemoryContents()</code>는 메모리를 global/extension/project/userProject로 나눈 뒤, 프로젝트 메모리에는 <code>mcpInstructions</code>를 함께 붙인다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:117-134</code></a>).</p>
+<p>이 대목의 함의는 크다. MCP는 단순히 새 도구를 레지스트리에 붙이는 것에서 끝나지 않는다. 모델이 알아야 할 운영 지침도 프로젝트 메모리와 같은 위상에서 대화 컨텍스트에 합쳐진다.</p>
+<p>다만 이 합성 역시 trusted folder일 때만 실제 project memory로 노출된다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:132-134</code></a>). 즉, 확장 지침도 신뢰 경계를 벗어나면 자동으로 강한 권한을 얻지 못한다.</p>
+<p>MCP instruction도 별도 예외가 아니다. project memory와 합쳐진 뒤 같은 trusted folder gate를 지난다.</p>
+<pre class="code-block"><code class="language-typescript">const mcpInstructions =
+  this.config.getMcpClientManager()?.getMcpInstructions() || &#x27;&#x27;;
+const projectMemoryWithMcp = [
+  hierarchicalMemory.project,
+  mcpInstructions.trimStart(),
+]
+  .filter(Boolean)
+  .join(&#x27;\n\n&#x27;);
+
+this.projectMemory = this.config.isTrustedFolder() ? projectMemoryWithMcp : &#x27;&#x27;;</code></pre>
+<h4 id="5-4-지역-문맥은-jit로-늦게-발견된다">5.4 지역 문맥은 JIT로 늦게 발견된다</h4>
+<p>메모리 시스템에서 가장 인상적인 부분은 <code>discoverContext()</code>다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:141-172</code></a>).</p>
+<ul><li>접근한 경로와 trusted roots를 기준으로 상위 방향으로 탐색한다 (<code>141-154</code>).</li><li>아직 로드하지 않은 하위 디렉터리 메모리만 새로 읽는다 (<code>148-167</code>).</li><li>새로 찾은 문맥만 concatenate해서 추가 컨텍스트로 돌려준다 (<code>169-171</code>).</li></ul>
+<p>즉, <code>Gemini CLI</code>는 저장소 전체의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md"><code>GEMINI.md</code></a>를 처음부터 다 넣지 않는다. 실제로 건드리는 경로 주변 문맥만 나중에 끌어온다. 이건 긴 컨텍스트 모델 시대에도 여전히 중요한 태도다. 컨텍스트 창이 크다고 해서 모든 문서를 처음부터 넣는 건 좋은 설계가 아니다.</p>
+<p>JIT 문맥 발견도 같은 원칙이다. 신뢰되지 않은 폴더에서는 즉시 빈 문자열을 돌려주고, 실제로 접근한 경로 주변의 새 파일만 추가한다.</p>
+<pre class="code-block"><code class="language-typescript">async discoverContext(
+  accessedPath: string,
+  trustedRoots: string[],
+): Promise&lt;string&gt; {
+  if (!this.config.isTrustedFolder()) {
+    return &#x27;&#x27;;
+  }
+  const result = await loadJitSubdirectoryMemory(
+    accessedPath,
+    trustedRoots,
+    this.loadedPaths,
+    this.loadedFileIdentities,
+    this.config.getMemoryBoundaryMarkers(),
+  );
+
+  if (result.files.length === 0) {
+    return &#x27;&#x27;;
+  }
+
+  const newFilePaths = result.files.map((f) =&gt; f.path);
+  this.markAsLoaded(newFilePaths);
+
+  return concatenateInstructions(
+    result.files.map((f) =&gt; ({ filePath: f.path, content: f.content })),
+  );
+}</code></pre>
+<h4 id="5-5-메모리-갱신과-시스템-프롬프트-갱신은-직접-연결된다">5.5 메모리 갱신과 시스템 프롬프트 갱신은 직접 연결된다</h4>
+<p><code>GeminiClient</code>는 <code>CoreEvent.MemoryChanged</code>를 구독하고, 이벤트가 오면 <code>updateSystemInstruction()</code>을 호출한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:121-135</code></a>). 그 함수는 현재 system memory를 다시 읽어 <code>getCoreSystemPrompt()</code>로 시스템 인스트럭션을 재조립하고, chat에 다시 세팅한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:354-361</code></a>).</p>
+<p>즉, 메모리는 따로 저장된 참고 파일이 아니다. 시스템 프롬프트를 다시 만드는 실시간 입력이다.</p>
+<h4 id="5-6-압축은-별도-운영-메커니즘이다">5.6 압축은 별도 운영 메커니즘이다</h4>
+<p><code>GeminiClient</code>는 생성 시점부터 <code>ChatCompressionService</code>, <code>AgentHistoryProvider</code>, <code>ToolOutputMaskingService</code>를 별도 컴포넌트로 가진다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:96-123</code></a>). 실제 턴 중에는 두 경로 중 하나를 탄다.</p>
+<ul><li>context management가 켜져 있으면 <code>AgentHistoryProvider.manageHistory()</code>가 먼저</li></ul>
+<p>개입한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:620-627</code></a>).</p>
+<ul><li>그렇지 않으면 <code>tryCompressChat()</code>이 압축을 시도한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:628-634</code></a>).</p>
+<p><code>tryCompressChat()</code> 자체도 단순하지 않다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:1174-1229</code></a>).</p>
+<ul><li>압축이 성공하면 <code>newHistory</code>로 새 chat을 다시 시작한다 (<code>1200-1217</code>).</li><li>요약은 실패했지만 내용 절단으로 버틸 수 있으면, 전체 재시작 없이 history만</li></ul>
+<p>직접 갱신한다 (<code>1218-1226</code>).</p>
+<ul><li>이전 압축 실패가 토큰을 오히려 부풀렸다면 failure flag를 남겨 같은 실수를</li></ul>
+<p>반복하지 않게 한다 (<code>1194-1199</code>).</p>
+<p>여기에 <code>Turn</code>이 제공하는 <code>ChatCompressed</code>와 <code>ContextWindowWillOverflow</code> 이벤트가 붙으면서, 압축은 루프 안의 공식 운영 사건이 된다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/turn.ts"><code>packages/core/src/core/turn.ts:59-67</code></a>, <code>167-195</code>).</p>
+<p>압축 성공과 절단 fallback의 차이는 코드에 직접 남아 있다. 성공하면 새 chat으로 다시 시작하고, 절단이면 history만 교체한다.</p>
+<pre class="code-block"><code class="language-typescript">const { newHistory, info } = await this.compressionService.compress(
+  this.getChat(),
+  prompt_id,
+  force,
+  model,
+  this.config,
+  this.hasFailedCompressionAttempt,
+  abortSignal,
+);
+
+if (
+  info.compressionStatus ===
+  CompressionStatus.COMPRESSION_FAILED_INFLATED_TOKEN_COUNT
+) {
+  this.hasFailedCompressionAttempt = this.hasFailedCompressionAttempt || !force;
+} else if (info.compressionStatus === CompressionStatus.COMPRESSED) {
+  if (newHistory) {
+    const currentRecordingService = this.getChat().getChatRecordingService();
+    const conversation = currentRecordingService.getConversation();
+    const filePath = currentRecordingService.getConversationFilePath();
+
+    let resumedData: ResumedSessionData | undefined;
+
+    if (conversation &amp;&amp; filePath) {
+      resumedData = { conversation, filePath };
+    }
+
+    this.chat = await this.startChat(newHistory, resumedData);
+    this.updateTelemetryTokenCount();
+    this.forceFullIdeContext = true;
+  }
+} else if (info.compressionStatus === CompressionStatus.CONTENT_TRUNCATED) {
+  if (newHistory) {
+    this.getChat().setHistory(newHistory);
+    this.updateTelemetryTokenCount();
+  }
+}</code></pre>
+<h3 id="런타임-의미">런타임 의미</h3>
+<div class="table-wrap"><table><thead><tr><th>수준</th><th>내용</th><th>근거</th></tr></thead><tbody><tr><td><code>Confirmed</code></td><td>메모리는 global, extension, project, userProject 네 계층에서 병렬 수집된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:49-65</code></a></td></tr><tr><td><code>Confirmed</code></td><td>project memory와 JIT subdirectory memory는 trusted folder일 때만 활성화된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:55-60</code></a>, <code>145-147</code></td></tr><tr><td><code>Confirmed</code></td><td>MCP instructions는 project memory에 합성된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts"><code>packages/core/src/context/memoryContextManager.ts:123-130</code></a></td></tr><tr><td><code>Confirmed</code></td><td>압축은 성공/실패/절단을 구분하며, 경우에 따라 chat 재시작과 직접 history 수정이 갈린다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts"><code>packages/core/src/core/client.ts:1174-1229</code></a></td></tr><tr><td><code>Inferred</code></td><td><code>Gemini CLI</code>는 &quot;더 많은 텍스트&quot;보다 &quot;언제 어떤 텍스트를 올릴지&quot;를 더 중요하게 본다</td><td>메모리 로더와 압축 분리 구조의 종합 해석</td></tr></tbody></table></div>
+<h3 id="구축자-교훈">구축자 교훈</h3>
+<h4 id="패턴-1-메모리와-압축을-같은-문제로-취급하지-마라">패턴 1: 메모리와 압축을 같은 문제로 취급하지 마라</h4>
+<p>초기 지침 주입과 장기 대화 예산 관리는 서로 다른 책임이다. <code>Gemini CLI</code>처럼 컴포넌트도, 이벤트도 분리하는 편이 유지보수에 유리하다.</p>
+<h4 id="패턴-2-로컬-지침은-반드시-신뢰-경계-안에서만-활성화하라">패턴 2: 로컬 지침은 반드시 신뢰 경계 안에서만 활성화하라</h4>
+<p>프로젝트의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md"><code>GEMINI.md</code></a>는 편리하지만 강력하다. trusted folder 같은 경계를 두지 않으면 곧 프롬프트 인젝션 경로가 된다.</p>
+<h4 id="패턴-3-계층형-메모리는-정적-일괄-로딩이-아니라-지연-확장이어야-한다">패턴 3: 계층형 메모리는 정적 일괄 로딩이 아니라 지연 확장이어야 한다</h4>
+<p>JIT subdirectory memory는 대규모 저장소에서 특히 중요하다. 전부 한 번에 올리면 컨텍스트는 금방 비대해진다.</p>
+<h3 id="요약">요약</h3>
+<p><code>Gemini CLI</code>는 메모리를 계층형, 신뢰 기반, 지연 로딩 구조로 다루고, 압축은 별도 운영 메커니즘으로 다룬다. 이 분리 덕분에 시스템은 더 많은 문서를 읽으면서도 무질서해지지 않는다. 결국 좋은 에이전트는 많은 텍스트를 먹는 시스템이 아니라, 필요한 텍스트를 제때 올리는 시스템이다.</p>
+<p>다음 장에서는 이 메모리와 프롬프트 위에서 실제 안전성이 어떻게 층으로 구현되는지 본다.</p></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>원고 경로</th><th>현재 fork 경로</th><th>링크</th></tr></thead>
+    <tbody><tr><td><code>chatCompressionService.test.ts</code></td><td><code>packages/core/src/context/chatCompressionService.test.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/chatCompressionService.test.ts">Latest</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>경로</th><th>Latest</th><th>Edition</th></tr></thead>
+    <tbody><tr><td><code>GEMINI.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/GEMINI.md">Edition</a></td></tr><tr><td><code>docs</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs">Edition</a></td></tr><tr><td><code>packages/cli</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli">Edition</a></td></tr><tr><td><code>packages/core</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core">Edition</a></td></tr><tr><td><code>packages/core/src/context/chatCompressionService.test.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/chatCompressionService.test.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/context/chatCompressionService.test.ts">Edition</a></td></tr><tr><td><code>packages/core/src/context/chatCompressionService.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/chatCompressionService.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/context/chatCompressionService.ts">Edition</a></td></tr><tr><td><code>packages/core/src/context/memoryContextManager.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/context/memoryContextManager.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/context/memoryContextManager.ts">Edition</a></td></tr><tr><td><code>packages/core/src/core/client.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/client.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/core/client.ts">Edition</a></td></tr><tr><td><code>packages/core/src/core/prompts.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/prompts.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/core/prompts.ts">Edition</a></td></tr><tr><td><code>packages/core/src/core/turn.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/core/turn.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/core/turn.ts">Edition</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><a class="nav-card" href="../part2/ch08f.html"><span>이전</span><strong>8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</strong></a><a class="nav-card" href="ch10.html"><span>다음</span><strong>10장: 컴팩션 이후의 파일 상태 보존</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>

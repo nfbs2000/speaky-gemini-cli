@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>32d장: Course Evidence 시각화와 운영 기준 | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="../index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="../index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link" href="../preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="../part1/ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link" href="../part1/ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="../part1/ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="../part1/ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="../part1/ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="../part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="../part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="../part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="../part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="../part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="../part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="../part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="../part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="../part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link" href="../part3/ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="../part3/ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="../part3/ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="../part3/ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="../part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="../part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="../part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="../part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="../part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="../part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="../part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="../part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="../part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link" href="../part6/ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="../part6/ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="../part6/ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="../part6/ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link" href="../part6/ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="../part6/ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="../part6/ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="../part6/ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="../part6/ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="../part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="../part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="../part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="../part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="../part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="../part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="../part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="../part8/ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="../part8/ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link" href="../part8/ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="../part8/ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link active" href="ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="../appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="../appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="../appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="../appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="../appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="../appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="../appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="../appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</p>
+    <h1>32d장: Course Evidence 시각화와 운영 기준</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><blockquote><p><strong>이 장의 기준</strong>: 이 장은 Course Evidence가 화면에서 어떻게 보이는지와 운영할 때 어떤 주장을 허용하지 말아야 하는지 정리한다. Course Evidence는 책 검증 시스템이 아니라, 책 개념을 실제 runtime branch에서 학습하도록 돕는 시각화 표면이다.</p></blockquote>
+<h2 id="이-장의-질문">이 장의 질문</h2>
+<p><code>courseEvidence()</code> JSONL이 만들어진 뒤 사용자는 화면에서 무엇을 보게 되는가?</p>
+<p>현재 UI는 세 곳에서 Course Evidence를 보여 준다.</p>
+<pre class="code-block"><code class="language-text">Runtime Evidence header
+Projection History card
+Trajectory Artifact Review</code></pre>
+<h2 id="코드-앵커">코드 앵커</h2>
+<div class="table-wrap"><table><thead><tr><th>앵커</th><th>위치</th><th>읽을 포인트</th></tr></thead><tbody><tr><td>Header wiring</td><td><code>desktop/src/components/v2/pages/book-visualization/RuntimeEvidenceHeader.tsx:105</code></td><td>availability를 spotlight에 넘긴다.</td></tr><tr><td>Spotlight</td><td><code>desktop/src/components/v2/pages/book-visualization/CourseEvidenceSpotlight.tsx:8</code></td><td>event count, JSONL path, concept groups를 보여 준다.</td></tr><tr><td>History card</td><td><code>desktop/src/components/v2/pages/book-visualization/ProjectionHistoryRunCard.tsx:41</code></td><td>run card에 강좌 증거 event 수를 표시한다.</td></tr><tr><td>Status stack</td><td><code>desktop/src/components/v2/pages/book-visualization/ProjectionHistoryStatusStack.tsx:84</code></td><td>현재 source availability에 course count를 표시한다.</td></tr><tr><td>Review reader</td><td><code>desktop/src/components/v2/pages/book-visualization/TrajectoryArtifactReview.tsx:478</code></td><td>artifact 안의 courseEvidence를 읽는다.</td></tr><tr><td>Review UI</td><td><code>desktop/src/components/v2/pages/book-visualization/TrajectoryArtifactReview.tsx:121</code></td><td>concept count, operational/failure signals를 보여 준다.</td></tr></tbody></table></div>
+<h2 id="1-runtime-evidence-header의-course-evidence-spotlight">1. Runtime Evidence header의 Course Evidence Spotlight</h2>
+<p><code>RuntimeEvidenceHeader</code>는 session context의 <code>sourceAvailability</code>에서 다음 값을 읽는다.</p>
+<ul><li><code>courseEvidenceEventCount</code></li><li><code>courseEvidenceFilePath</code></li><li><code>courseEvidenceSessionId</code></li></ul>
+<p>그리고 <code>CourseEvidenceSpotlight</code>에 넘긴다.</p>
+<p>spotlight는 active 상태에서 다음을 보여 준다.</p>
+<ul><li>observed events 수</li><li>runtime session id</li><li>JSONL path</li><li>강좌 핵심 개념: Token budget, Auto compaction, Permission branch, Retry /</li></ul>
+<p>rate-limit</p>
+<ul><li>artifact 연결: JSONL, Normalized, OTel attrs, Trajectory input</li></ul>
+<p>이 카드는 &quot;프롬프트에 키워드가 있었다&quot;가 아니라 &quot;현재 세션에 core가 남긴 <code>courseEvidence()</code> JSONL이 있다&quot;를 보여 준다.</p>
+<h2 id="2-projection-history-card">2. Projection History card</h2>
+<p><code>ProjectionHistoryRunCard</code>는 run의 <code>sourceAvailability.courseEvidenceEventCount</code>가 0보다 크면 <code>강좌 증거 n events</code>를 표시한다.</p>
+<p>이 UI는 두 가지를 빠르게 알려 준다.</p>
+<ol><li>이 run은 일반 runtime events뿐 아니라 Course Evidence JSONL도 포함했다.</li><li>run을 열면 trajectory review에서 concept별 summary를 볼 수 있다.</li></ol>
+<h2 id="3-trajectory-artifact-review">3. Trajectory Artifact Review</h2>
+<p><code>TrajectoryArtifactReview</code>는 artifact의 top-level <code>courseEvidence</code> 또는 <code>deterministicPrecheck.courseEvidence</code>를 읽는다.</p>
+<p>화면에는 다음이 나온다.</p>
+<ul><li>total course evidence event count</li><li>concept count bar</li><li>concept별 help text</li><li>operational signals</li><li>failure evidence</li><li>개별 evidence item</li><li>source event ids</li></ul>
+<p>이 장면이 중요한 이유는 raw JSON만 던지지 않는다는 점이다. 사용자는 <code>token_budget 3</code>, <code>permission_branch 1</code>, <code>runtime_retry 2</code> 같은 concept count를 보고, 필요하면 sourceEventIds와 sourceFile/sourceFunction으로 내려갈 수 있다.</p>
+<h2 id="4-운영-기준">4. 운영 기준</h2>
+<p>Course Evidence는 강좌 flow를 깨지 않아야 한다.</p>
+<p>올바른 flow:</p>
+<pre class="code-block"><code class="language-text">book/course prompt
+  -&gt; runtime execution
+  -&gt; raw
+  -&gt; normalized
+  -&gt; OTel
+  -&gt; trajectory
+  -&gt; score/evaluation
+  -&gt; coach
+  -&gt; report</code></pre>
+<p>Course Evidence는 이 사이에 들어가되 별도 세계를 만들지 않는다. core가 남긴 JSONL이 normalized event로 흡수되고, 기존 OTel/trajectory/evaluation pipeline에서 소비된다.</p>
+<h2 id="5-허용되는-주장과-아닌-주장">5. 허용되는 주장과 아닌 주장</h2>
+<div class="table-wrap"><table><thead><tr><th>주장</th><th>허용 여부</th><th>이유</th></tr></thead><tbody><tr><td><code>token_budget</code> branch가 observed다.</td><td>가능</td><td>core call site가 branch 뒤에서 JSONL을 남겼을 때</td></tr><tr><td><code>auto_compaction</code> threshold가 checked다.</td><td>가능</td><td><code>originalTokenCount</code>, <code>thresholdTokens</code>, <code>shouldCompress</code>가 기록됐을 때</td></tr><tr><td>permission branch가 observed다.</td><td>가능</td><td>policy decision/effectiveDecision/branch가 기록됐을 때</td></tr><tr><td>retry가 있었다.</td><td>가능</td><td>retry branch/status/attempt가 기록됐을 때</td></tr><tr><td>프롬프트에 <code>retry</code>라고 썼으니 retry가 observed다.</td><td>불가</td><td>prompt keyword는 runtime branch가 아니다.</td></tr><tr><td>tool name이 보이니 권한 처리가 됐다.</td><td>불가</td><td>tool name은 policy branch evidence가 아니다.</td></tr><tr><td>OTel이 core source 조건문을 자동으로 알아냈다.</td><td>불가</td><td>core instrumentation이 먼저 JSONL을 남겼다.</td></tr><tr><td><code>rate_limit status=allowed</code>는 실패다.</td><td>불가</td><td>allowed는 정상 운영 상태 신호다.</td></tr></tbody></table></div>
+<h2 id="6-try-프롬프트">6. Try 프롬프트</h2>
+<pre class="code-block"><code class="language-text">Use part9 as a Course Evidence visualization exercise.
+
+Read:
+- courseware/books/gemini-runtime-ko/src/part9/ch32.md
+- courseware/books/gemini-runtime-ko/src/part9/ch32b.md
+- courseware/books/gemini-runtime-ko/src/part9/ch32c.md
+- courseware/books/gemini-runtime-ko/src/part9/ch32d.md
+- desktop/src/components/v2/pages/book-visualization/CourseEvidenceSpotlight.tsx
+- desktop/src/components/v2/pages/book-visualization/TrajectoryArtifactReview.tsx
+
+Task:
+Explain how Course Evidence appears in the UI after core runtime branch
+instrumentation has produced JSONL.
+
+Return:
+[ui_surfaces]
+[course_concept_counts]
+[source_event_ids]
+[allowed_claims]
+[not_supported_claims]
+[claim_evidence] as Claim | Evidence | Level | Source</code></pre>
+<h2 id="7-proof-run-checklist">7. Proof run checklist</h2>
+<p>실제 run에서는 다음 파일을 확인한다.</p>
+<pre class="code-block"><code class="language-text">observability/course-evidence/&lt;session-id&gt;.jsonl
+observability/data/&lt;session-id&gt;/normalized-events.json
+observability/data/&lt;session-id&gt;/otel-trace.json
+observability/data/&lt;session-id&gt;/projection/trajectory-evaluation.json</code></pre>
+<p>최소 검증:</p>
+<pre class="code-block"><code class="language-bash">npm run test --workspace @google/gemini-cli-core -- courseEvidence
+npm run build --workspace @google/gemini-cli-core
+mdbook build courseware/books/gemini-runtime-ko
+mdbook test courseware/books/gemini-runtime-ko</code></pre>
+<h2 id="요약">요약</h2>
+<ul><li>UI는 Course Evidence를 header, history card, trajectory review에서 보여 준다.</li><li>화면은 JSONL event count와 concept count를 먼저 보여 주고, sourceEventIds로</li></ul>
+<p>내려갈 수 있게 한다.</p>
+<ul><li>Course Evidence는 책을 검증하는 장치가 아니라 runtime branch를 통해 책 개념을</li></ul>
+<p>학습하게 하는 증거 표면이다.</p>
+<ul><li>OTel 밖의 source-level branch는 core instrumentation 없이는 observed라고 말할</li></ul>
+<p>수 없다.</p></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+  
+  
+<details class="unresolved-refs">
+  <summary>현재 fork에서 찾지 못한 참조 6개</summary>
+  <p>이 경로들은 원고에 있지만 현재 <code>nfbs2000/speaky-gemini-cli</code> snapshot에는 없어서 404 링크를 만들지 않았습니다.</p>
+  <ul><li><code>desktop/src/components/v2/pages/book-visualization/CourseEvidenceSpotlight.tsx:8</code></li><li><code>desktop/src/components/v2/pages/book-visualization/ProjectionHistoryRunCard.tsx:41</code></li><li><code>desktop/src/components/v2/pages/book-visualization/ProjectionHistoryStatusStack.tsx:84</code></li><li><code>desktop/src/components/v2/pages/book-visualization/RuntimeEvidenceHeader.tsx:105</code></li><li><code>desktop/src/components/v2/pages/book-visualization/TrajectoryArtifactReview.tsx:121</code></li><li><code>desktop/src/components/v2/pages/book-visualization/TrajectoryArtifactReview.tsx:478</code></li></ul>
+</details>
+
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><a class="nav-card" href="ch32c.html"><span>이전</span><strong>32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</strong></a><a class="nav-card" href="../appendix/a-file-index.html"><span>다음</span><strong>부록 A: 주요 파일 인덱스</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>31c장: Runtime Event 시각화 — stream, archive, history | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="../index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="../index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link" href="../preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="../part1/ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link" href="../part1/ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="../part1/ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="../part1/ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="../part1/ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="../part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="../part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="../part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="../part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="../part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="../part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="../part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="../part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="../part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link" href="../part3/ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="../part3/ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="../part3/ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="../part3/ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="../part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="../part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="../part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="../part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="../part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="../part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="../part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="../part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="../part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link" href="../part6/ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="../part6/ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="../part6/ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="../part6/ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link" href="../part6/ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="../part6/ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="../part6/ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="../part6/ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="../part6/ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="../part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="../part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="../part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="../part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="../part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="../part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="../part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link active" href="ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="../part9/ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="../part9/ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="../part9/ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link" href="../part9/ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="../appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="../appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="../appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="../appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="../appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="../appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="../appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="../appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</p>
+    <h1>31c장: Runtime Event 시각화 — stream, archive, history</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><blockquote><p><strong>이 장의 기준</strong>: 이 장은 Gemini 실행 결과가 Electron 화면에서 어떻게 보이는지 다룬다. 핵심은 event를 한 번 받고 끝내는 것이 아니라, 같은 runtime event를 streaming UI, archive, normalized history, artifact panel에 동시에 연결하는 구조다.</p></blockquote>
+<h2 id="이-장의-질문">이 장의 질문</h2>
+<p><code>runtime.send()</code> 이후 core에서 나온 사건은 어떻게 Electron 화면의 streaming text, tool activity, permission UI, history card가 되는가?</p>
+<p>실행 후 경로는 다음과 같다.</p>
+<pre class="code-block"><code class="language-text">LegacyAgentSession runtime events
+  -&gt; attachRuntimeHandlers()
+  -&gt; GeminiProcess.emit()
+  -&gt; renderer gemini:event
+  -&gt; persistence / raw archive
+  -&gt; normalized-events.json
+  -&gt; History / Observation / artifact panels</code></pre>
+<h2 id="코드-앵커">코드 앵커</h2>
+<div class="table-wrap"><table><thead><tr><th>앵커</th><th>위치</th><th>읽을 포인트</th></tr></thead><tbody><tr><td>Runtime handler</td><td><code>desktop/electron/core/gemini-process.ts:682</code></td><td>core event를 Desktop event로 바꾼다.</td></tr><tr><td>Message event</td><td><code>desktop/electron/core/gemini-process.ts:690</code></td><td>agent text/thought를 assistant stream으로 누적한다.</td></tr><tr><td>Tool request</td><td><code>desktop/electron/core/gemini-process.ts:726</code></td><td>tool request를 content block event로 보낸다.</td></tr><tr><td>Tool response</td><td><code>desktop/electron/core/gemini-process.ts:773</code></td><td>tool result를 user tool_result message로 보낸다.</td></tr><tr><td>Permission request</td><td><code>desktop/electron/core/gemini-process.ts:865</code></td><td>policy confirmation을 UI 요청으로 바꾼다.</td></tr><tr><td>Turn finish</td><td><code>desktop/electron/core/gemini-process.ts:953</code></td><td>result/session ended를 emit한다.</td></tr><tr><td>Event emit</td><td><code>desktop/electron/core/gemini-process.ts:1023</code></td><td>UI 전송, archive, persistence를 같이 수행한다.</td></tr><tr><td>Archive</td><td><code>desktop/electron/core/gemini-evidence-archive.ts:34</code></td><td>raw JSONL과 normalized JSON을 저장한다.</td></tr><tr><td>Normalizer</td><td><code>desktop/electron/core/llm-event-normalizer.ts:272</code></td><td>raw event를 monitoring event로 바꾼다.</td></tr><tr><td>Renderer handling</td><td><code>desktop/src/store/useConversationStore.ts:1095</code></td><td>SDK style event wrapper를 풀고 store에 반영한다.</td></tr></tbody></table></div>
+<h2 id="1-attachruntimehandlers가-event-adapter다">1. attachRuntimeHandlers가 event adapter다</h2>
+<p><code>attachRuntimeHandlers()</code>는 core runtime에서 나온 event를 Desktop event language로 바꾼다.</p>
+<div class="table-wrap"><table><thead><tr><th>core/runtime event</th><th>Desktop emit</th><th>화면 의미</th></tr></thead><tbody><tr><td><code>message</code></td><td><code>assistant</code></td><td>assistant text/thinking streaming</td></tr><tr><td><code>tool_request</code></td><td><code>content_block_start</code> / <code>content_block_stop</code></td><td>tool use 시작</td></tr><tr><td><code>tool_response</code></td><td><code>user</code> with <code>tool_result</code></td><td>tool result 도착</td></tr><tr><td><code>usage</code></td><td>active usage update</td><td>token usage 갱신</td></tr><tr><td><code>error</code></td><td>latest error state</td><td>실패 상태 저장</td></tr><tr><td><code>agent_end</code></td><td><code>result</code> 또는 <code>session:error</code></td><td>턴 종료</td></tr><tr><td><code>TOOL_CONFIRMATION_REQUEST</code></td><td><code>permission_request</code></td><td>권한 승인 UI 필요</td></tr><tr><td><code>ASK_USER_REQUEST</code></td><td><code>ask_user_question</code></td><td>사용자 답변 UI 필요</td></tr></tbody></table></div>
+<p>이 표가 Electron 시각화의 기본 단위다. 화면은 모델 텍스트만 보여 주지 않는다. 도구 요청, 도구 결과, 권한 분기, 질문, 종료 상태까지 같은 session stream에서 받는다.</p>
+<h2 id="2-assistant-stream">2. assistant stream</h2>
+<p><code>message</code> event가 오면 <code>role === &#x27;agent&#x27;</code>인 content를 읽고 <code>active.turnText</code>와 <code>active.turnThinking</code>에 누적한다. 누적된 결과는 <code>assistant</code> event로 renderer에 보낸다.</p>
+<p>이 구조 때문에 화면은 final result만 기다리지 않고 streaming text를 계속 갱신할 수 있다.</p>
+<h2 id="3-tool-request와-tool-result">3. tool request와 tool result</h2>
+<p><code>tool_request</code>는 <code>content_block_start</code>로 바뀐다.</p>
+<pre class="code-block"><code class="language-text">content_block.type = tool_use
+content_block.id = requestId
+content_block.name = tool name
+content_block.input = parsed args</code></pre>
+<p><code>tool_response</code>는 <code>user</code> message 안의 <code>tool_result</code>로 바뀐다.</p>
+<pre class="code-block"><code class="language-text">message.role = user
+content[0].type = tool_result
+content[0].tool_use_id = requestId
+content[0].is_error = Boolean(isError)
+content[0].content = display text</code></pre>
+<p>이 둘이 같은 <code>requestId/tool_use_id</code>를 공유해야 나중에 History와 artifact review가 &quot;tool use와 tool result가 맞물렸는가&quot;를 판단할 수 있다.</p>
+<h2 id="4-permission과-question도-runtime-event다">4. permission과 question도 runtime event다</h2>
+<p>permission request는 모델 텍스트가 아니라 message bus에서 온다.</p>
+<p><code>MessageBusType.TOOL_CONFIRMATION_REQUEST</code>가 오면 Desktop은 pending permission을 저장하고 <code>permission_request</code> event를 emit한다. Plan exit이면 <code>exit_plan_mode</code>로 따로 emit한다.</p>
+<p><code>MessageBusType.ASK_USER_REQUEST</code>는 <code>ask_user_question</code> event가 된다.</p>
+<p>이 설계는 권한/질문 UI가 prompt hack으로 처리되지 않게 만든다. core runtime의 실제 message bus 사건이 Electron UI로 올라온다.</p>
+<h2 id="5-emit은-화면과-archive를-동시에-갱신한다">5. emit은 화면과 archive를 동시에 갱신한다</h2>
+<p><code>GeminiProcess.emit()</code>은 한 사건을 여러 경로로 보낸다.</p>
+<pre class="code-block"><code class="language-typescript">const event = { ...data, sessionId };
+this.archiveEvidenceEvent(sessionId, event);
+this.mainWindow.webContents.send(&#x27;gemini:event&#x27;, event);
+this.eventCallback?.(event);
+this.persistEvent(sessionId, data);</code></pre>
+<p>이것이 시각화의 핵심이다.</p>
+<ul><li><code>gemini:event</code>: 현재 화면의 streaming state를 갱신한다.</li><li><code>archiveEvidenceEvent</code>: raw JSONL과 normalized JSON을 남긴다.</li><li><code>eventCallback</code>: relay/mobile/상위 listener가 받을 수 있다.</li><li><code>persistEvent</code>: DB/session history projection을 갱신한다.</li></ul>
+<p>같은 event가 live 화면과 저장된 history를 동시에 만든다.</p>
+<h2 id="6-archive와-normalized-monitoring-event">6. archive와 normalized monitoring event</h2>
+<p><code>GeminiEvidenceArchive</code>는 session별 queue를 두고 다음 파일을 만든다.</p>
+<pre class="code-block"><code class="language-text">observability/data/desktop-runs/&lt;app-session-id&gt;/
+  raw-gemini-events.jsonl
+  normalized-events.json</code></pre>
+<p><code>normalizeGeminiRuntimeEvent()</code>는 raw Desktop event를 다음 공용 event로 바꾼다.</p>
+<div class="table-wrap"><table><thead><tr><th>raw event</th><th>normalized event</th><th>의미</th></tr></thead><tbody><tr><td><code>system/init</code></td><td><code>sdk.init</code></td><td>model/cwd/session configured</td></tr><tr><td><code>prompt_submitted</code></td><td><code>prompt.submitted</code></td><td>user prompt entered runtime</td></tr><tr><td><code>content_block_start</code></td><td><code>tool.use</code></td><td>tool request observed</td></tr><tr><td><code>user</code> with <code>tool_result</code></td><td><code>tool.result</code></td><td>tool response observed</td></tr><tr><td><code>assistant</code></td><td><code>assistant.text</code></td><td>assistant output observed</td></tr><tr><td><code>result</code></td><td><code>result.completed</code></td><td>turn completed</td></tr></tbody></table></div>
+<p>이 normalized event가 History, Observation, artifact review, OTel projection의 공통 언어가 된다.</p>
+<h2 id="7-시각화의-핵심은-하나의-사건-언어다">7. 시각화의 핵심은 하나의 사건 언어다</h2>
+<p>Electron 화면이 안정적으로 보이는 이유는 각 화면이 provider raw payload를 제각각 해석하지 않기 때문이다.</p>
+<pre class="code-block"><code class="language-text">runtime event
+  -&gt; Desktop event
+  -&gt; normalized event
+  -&gt; UI projection</code></pre>
+<p>이 구조를 지키면 Chat, History, Observation, OTel export가 같은 session/run을 다르게 해석하지 않는다.</p>
+<h2 id="요약">요약</h2>
+<ul><li><code>attachRuntimeHandlers()</code>는 core event를 Electron UI event로 바꾼다.</li><li><code>emit()</code>은 화면 전송, archive, persistence를 한 번에 수행한다.</li><li><code>normalized-events.json</code>은 Electron monitoring의 공통 언어다.</li><li>part8의 중심은 OTel 자체가 아니라 Electron runtime event 시각화 구조다.</li></ul></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+  
+  
+<details class="unresolved-refs">
+  <summary>현재 fork에서 찾지 못한 참조 11개</summary>
+  <p>이 경로들은 원고에 있지만 현재 <code>nfbs2000/speaky-gemini-cli</code> snapshot에는 없어서 404 링크를 만들지 않았습니다.</p>
+  <ul><li><code>desktop/electron/core/gemini-evidence-archive.ts:34</code></li><li><code>desktop/electron/core/gemini-process.ts:1023</code></li><li><code>desktop/electron/core/gemini-process.ts:682</code></li><li><code>desktop/electron/core/gemini-process.ts:690</code></li><li><code>desktop/electron/core/gemini-process.ts:726</code></li><li><code>desktop/electron/core/gemini-process.ts:773</code></li><li><code>desktop/electron/core/gemini-process.ts:865</code></li><li><code>desktop/electron/core/gemini-process.ts:953</code></li><li><code>desktop/electron/core/llm-event-normalizer.ts:272</code></li><li><code>desktop/src/store/useConversationStore.ts:1095</code></li><li><code>normalized-events.json</code></li></ul>
+</details>
+
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><a class="nav-card" href="ch31b.html"><span>이전</span><strong>31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</strong></a><a class="nav-card" href="ch31d.html"><span>다음</span><strong>31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>

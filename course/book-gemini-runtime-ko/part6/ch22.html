@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>22장: Skills 시스템 — 기본 제공에서 사용자 정의까지 | Gemini CLI 런타임 해부</title>
+    <meta name="description" content="Gemini CLI 포크를 현재 소스와 함께 읽는 한국어 온라인 책" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6f8b'/%3E%3Cpath d='M18 20h28v6H26v9h16v6H26v9h20v6H18z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+<aside class="sidebar" aria-label="책 목차">
+  <div class="brand">
+    <p class="eyebrow">Gemini Runtime Source Book</p>
+    <a class="brand-title" href="../index.html">Gemini CLI 런타임 해부</a>
+    <p class="brand-subtitle">책의 경계·상태·제어면 관점을 유지하되 현재 fork의 실제 소스 참조를 함께 제공합니다.</p>
+  </div>
+  <nav class="toc-nav">
+    <a class="toc-link" href="../index.html">목차</a>
+    <section class="toc-section"><h2>시작</h2><div class="toc-links"><a class="toc-link" href="../preface.html">서문</a></div></section><section class="toc-section"><h2>제1부: 아키텍처 — Gemini CLI는 어떻게 작동하는가</h2><div class="toc-links"><a class="toc-link" href="../part1/ch01.html">1장: AI 코딩 에이전트의 전체 기술 스택</a><a class="toc-link" href="../part1/ch02.html">2장: 도구 시스템 — 모델의 손이 되는 도구 계약</a><a class="toc-link" href="../part1/ch03.html">3장: 에이전트 루프 — 사용자 입력에서 모델 응답까지</a><a class="toc-link" href="../part1/ch04.html">4장: 도구 실행 오케스트레이션 — 권한, 동시성, 스트리밍, 인터럽트</a><a class="toc-link" href="../part1/ch04b.html">4b장: 플랜 모드 — 뛰기 전에 살펴보기</a></div></section><section class="toc-section"><h2>제2부: 프롬프트 엔지니어링 — 제어 평면으로서의 시스템 프롬프트</h2><div class="toc-links"><a class="toc-link" href="../part2/ch05.html">5장: 시스템 프롬프트 아키텍처</a><a class="toc-link" href="../part2/ch06.html">6장: 프롬프트를 통한 동작 제어</a><a class="toc-link" href="../part2/ch06b.html">6b장: API 통신 계층 — 재시도, 스트리밍, 성능 저하 대응</a><a class="toc-link" href="../part2/ch07.html">7장: 모델별 튜닝과 라우팅 전략</a><a class="toc-link" href="../part2/ch08.html">8장: 마이크로 하니스로서의 도구 프롬프트</a><a class="toc-link" href="../part2/ch08c.html">8c장: 정적 시스템 프롬프트 — 기본 성격과 작업 규칙</a><a class="toc-link" href="../part2/ch08d.html">8d장: 동적 프롬프트 레이어 — 세션, 메모리, 스킬, MCP가 뒤에 붙는 법</a><a class="toc-link" href="../part2/ch08e.html">8e장: 도구 설명 프롬프트 — Shell, Read, Grep, Agent는 어떻게 행동을 유도하나</a><a class="toc-link" href="../part2/ch08f.html">8f장: 권한/분류기 프롬프트 — 자동 승인과 deny 규칙의 숨은 제어 평면</a></div></section><section class="toc-section"><h2>제3부: 컨텍스트 관리 — 1M 토큰 아레나</h2><div class="toc-links"><a class="toc-link" href="../part3/ch09.html">9장: 자동 컴팩션 — 언제, 어떻게 컨텍스트가 압축되는가</a><a class="toc-link" href="../part3/ch10.html">10장: 컴팩션 이후의 파일 상태 보존</a><a class="toc-link" href="../part3/ch11.html">11장: 마이크로 컴팩션 — 정밀한 컨텍스트 가지치기</a><a class="toc-link" href="../part3/ch12.html">12장: 토큰 예산 전략</a></div></section><section class="toc-section"><h2>제4부: 프롬프트 캐싱 — 숨겨진 비용 최적화기</h2><div class="toc-links"><a class="toc-link" href="../part4/ch13.html">13장: 프롬프트 캐싱 — 숨겨진 비용 최적화기</a><a class="toc-link" href="../part4/ch14.html">14장: 캐시 브레이크 감지 시스템</a><a class="toc-link" href="../part4/ch15.html">15장: 캐시 최적화 패턴</a></div></section><section class="toc-section"><h2>제5부: 안전성과 권한 — 심층 방어</h2><div class="toc-links"><a class="toc-link" href="../part5/ch16.html">16장: 권한 시스템</a><a class="toc-link" href="../part5/ch17.html">17장: YOLO와 자동 승인 — 빠른 실행의 비용</a><a class="toc-link" href="../part5/ch17b.html">17b장: 프롬프트 인젝션 방어 — 입력 정제에서 심층 방어까지</a><a class="toc-link" href="../part5/ch18.html">18장: 훅 — 사용자 정의 가로채기 지점</a><a class="toc-link" href="../part5/ch18b.html">18b장: 샌드박스 시스템 — Seatbelt에서 Bubblewrap까지</a><a class="toc-link" href="../part5/ch19.html">19장: GEMINI.md — 오버라이드 계층으로서의 사용자 지침</a></div></section><section class="toc-section"><h2>제6부: 고급 서브시스템</h2><div class="toc-links"><a class="toc-link" href="ch20.html">20장: 에이전트 생성과 오케스트레이션</a><a class="toc-link" href="ch20b.html">20b장: 팀과 멀티프로세스 협업</a><a class="toc-link" href="ch20c.html">20c장: 원격 멀티 에이전트 계획 수립</a><a class="toc-link" href="ch21.html">21장: Effort, Fast Mode, Thinking</a><a class="toc-link active" href="ch22.html">22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</a><a class="toc-link" href="ch22b.html">22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</a><a class="toc-link" href="ch23.html">23장: 기능 플래그와 실험 파이프라인</a><a class="toc-link" href="ch23b.html">23b장: 기능 플래그의 생명주기 — 실험에서 기본값까지</a><a class="toc-link" href="ch24.html">24장: 세션 간 메모리 — 망각에서 지속적 학습으로</a></div></section><section class="toc-section"><h2>제7부: AI 에이전트 구축자를 위한 교훈</h2><div class="toc-links"><a class="toc-link" href="../part7/ch24.html">24장: 하니스 엔지니어링 원칙</a><a class="toc-link" href="../part7/ch25.html">25장: 구축자 관점의 컨텍스트 관리</a><a class="toc-link" href="../part7/ch26.html">26장: 프로덕션급 AI 코딩 패턴</a><a class="toc-link" href="../part7/ch27.html">27장: Gemini CLI의 한계</a><a class="toc-link" href="../part7/ch28.html">28장: 옵저버빌리티 엔지니어링 — logEvent에서 프로덕션급 텔레메트리까지</a><a class="toc-link" href="../part7/ch29.html">29장: Dart 런타임 포트로 보는 구축자 실험</a><a class="toc-link" href="../part7/ch30.html">30장: 나만의 AI 에이전트 만들기 — Gemini CLI 패턴에서 실전까지</a></div></section><section class="toc-section"><h2>제8부: Desktop Electron Runtime — SDK/Core 실행과 모니터링</h2><div class="toc-links"><a class="toc-link" href="../part8/ch31.html">31장: Electron 실행 경로 — Renderer에서 GeminiProcess까지</a><a class="toc-link" href="../part8/ch31b.html">31b장: SDK/Core 조립 — Config, Scheduler, LegacyAgentSession</a><a class="toc-link" href="../part8/ch31c.html">31c장: Runtime Event 시각화 — stream, archive, history</a><a class="toc-link" href="../part8/ch31d.html">31d장: Desktop Monitoring Try — 실행 경로를 직접 추적하기</a></div></section><section class="toc-section"><h2>제9부: Course Evidence — OTel 밖의 core 결정을 증거로 만들기</h2><div class="toc-links"><a class="toc-link" href="../part9/ch32.html">32장: Course Evidence 문제 정의 — OTel 밖의 core branch</a><a class="toc-link" href="../part9/ch32b.html">32b장: Core Instrumentation — courseEvidence() helper와 call site</a><a class="toc-link" href="../part9/ch32c.html">32c장: Projection Pipeline — JSONL에서 OTel과 Trajectory까지</a><a class="toc-link" href="../part9/ch32d.html">32d장: Course Evidence 시각화와 운영 기준</a></div></section><section class="toc-section"><h2>부록</h2><div class="toc-links"><a class="toc-link" href="../appendix/a-file-index.html">부록 A: 주요 파일 인덱스</a><a class="toc-link" href="../appendix/b-env-vars.html">부록 B: 환경 변수 참조</a><a class="toc-link" href="../appendix/c-glossary.html">부록 C: 용어집</a><a class="toc-link" href="../appendix/d-feature-flags.html">부록 D: 실험/기능 플래그와 설정 표면</a><a class="toc-link" href="../appendix/e-version-evolution.html">부록 E: 버전 진화 로그</a><a class="toc-link" href="../appendix/f-e2e-traces.html">부록 F: 엔드투엔드 사례 추적</a><a class="toc-link" href="../appendix/g-auth-subscription.html">부록 G: 인증 및 구독/과금 시스템</a><a class="toc-link" href="../appendix/h-prompt-file-index.html">부록 H: 프롬프트 파일 인덱스</a></div></section>
+  </nav>
+  <div class="meta-panel">
+    <p>Fork: <a href="https://github.com/nfbs2000/speaky-gemini-cli">nfbs2000/speaky-gemini-cli</a></p>
+    <p>Latest source: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main">main</a></p>
+    <p>Edition snapshot: <a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d">d845bc5d45</a></p>
+  </div>
+</aside>
+
+      <main class="content">
+<article class="book-page">
+  <header class="chapter-header">
+    <p class="eyebrow">제6부: 고급 서브시스템</p>
+    <h1>22장: Skills 시스템 — 기본 제공에서 사용자 정의까지</h1>
+    <p class="chapter-meta">온라인판은 책의 질문과 해석 순서를 유지하면서 현재 fork의 실제 소스 경로와 링크를 함께 제공합니다.</p>
+  </header>
+  
+<section class="fork-note">
+  <h2>현재 fork 기준 보정</h2>
+  <p>이 온라인판은 원고의 관점과 장 구성을 유지하지만, 현재 <code>speaky-gemini-cli</code> 포크의 리팩터링을 기준으로 소스 경로를 보정합니다. 원고의 오래된 <code>src/...</code> 참조는 가능한 경우 <code>packages/core/src/...</code>와 관련 패키지 표면으로 해석합니다.</p>
+  <p>현재 fork는 core runtime을 <code>packages/core/src/</code>에 두고, CLI/TUI 표면은 <code>packages/cli/src/</code>, SDK는 <code>packages/sdk/src/</code>, A2A 서버는 <code>packages/a2a-server/src/</code>, IDE companion은 <code>packages/vscode-ide-companion/src/</code>, 문서는 <code>docs/</code>와 <code>.gemini/skills/</code>에 나누어 둡니다.</p>
+</section>
+
+  <div class="markdown-body"><blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>를 에이전트 런타임의 구성 요소로 읽는다. 결론은 이 저장소의 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli"><code>packages/cli</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core"><code>packages/core</code></a>, <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a>, 필요 시 <code>packages_dart</code>에서 확인 가능한 증거에 고정한다.</p></blockquote>
+<h2 id="gemini-cli-코드로-읽기">Gemini CLI 코드로 읽기</h2>
+<p>이 장은 Gemini CLI의 skill loader/manager와 builtin skill 구조로 읽는다.</p>
+<p>이 장에서는 기능 이름을 나열하는 데서 멈추지 않고, <code>Gemini CLI</code>가 실제로 어떤 파일과 타입으로 문제를 나누는지 따라간다. 공개 코드에서 확인 가능한 답만 <code>Confirmed</code>로 다룬다.</p>
+<h2 id="이-장의-질문">이 장의 질문</h2>
+<p>Gemini CLI에서 skill은 프롬프트 조각인가, 도구 패키지인가, 아니면 progressive disclosure 단위인가?</p>
+<h2 id="시스템-지도">시스템 지도</h2>
+<div class="diagram"><pre class="mermaid">flowchart LR
+    Skill.md[SKILL.md] --&gt; Loader[skillLoader]
+    Loader --&gt; Manager[SkillManager]
+    Manager --&gt; Prompt[metadata in prompt]
+    Activate[activate-skill tool] --&gt; Body[full skill body]</pre></div>
+<h2 id="코드-앵커">코드 앵커</h2>
+<div class="table-wrap"><table><thead><tr><th>앵커</th><th>위치</th><th>읽을 포인트</th></tr></thead><tbody><tr><td>skill loader</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillLoader.ts"><code>packages/core/src/skills/skillLoader.ts:164</code></a></td><td>SKILL.md frontmatter와 본문을 읽는다.</td></tr><tr><td>skill manager</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts:17</code></a></td><td>skill discovery와 활성 상태를 관리한다.</td></tr><tr><td>activate tool</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/activate-skill.ts"><code>packages/core/src/tools/activate-skill.ts:29</code></a></td><td>필요할 때 전체 skill 내용을 로드하는 도구다.</td></tr><tr><td>skills docs</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/cli/skills.md"><code>docs/cli/skills.md:1</code></a></td><td>사용자 관점의 progressive disclosure 설명이다.</td></tr></tbody></table></div>
+<h2 id="런타임-의미">런타임 의미</h2>
+<p>Skill은 모든 지침을 항상 프롬프트에 넣지 않기 위한 구조다. 메타데이터는 시스템 프롬프트에 노출하고, 본문은 필요할 때 activate 도구로 불러온다. 이는 컨텍스트 비용과 전문성 사이의 절충이다.</p>
+<h2 id="강좌-확장-직접-따라-읽기">강좌 확장: 직접 따라 읽기</h2>
+<ul><li>builtin skill directory를 열어 skill anatomy를 확인한다.</li><li><code>SkillManager</code>의 discovery precedence를 테스트에서 확인한다.</li><li><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/activate-skill.ts"><code>activate-skill.ts</code></a>가 모델에게 어떤 결과를 돌려주는지 읽는다.</li></ul>
+<h2 id="빌더-관점">빌더 관점</h2>
+<p>Skill은 에이전트의 전문 지식을 지연 로딩하는 단위다.</p>
+<h2 id="요약">요약</h2>
+<ul><li><code>Confirmed</code>: 위 코드 앵커의 파일과 위치에서 직접 확인 가능한 구조를 기준으로</li></ul>
+<p>읽는다.</p>
+<ul><li><code>Observed</code>: 관련 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs"><code>docs/</code></a> 문서는 사용자에게 약속된 의미를 확인하는 보조 증거로</li></ul>
+<p>쓴다.</p>
+<ul><li><code>Inferred</code>: 런타임 구조 해석은 설계 패턴을 뽑기 위한 관점이며, 코드 앵커와</li></ul>
+<p>분리해서 다룬다.</p>
+<hr />
+<h2 id="상세-해설">상세 해설</h2>
+<h3 id="7장-skills-hooks-extensions">7장: Skills, Hooks, Extensions</h3>
+<blockquote><p><strong>이 장의 기준</strong>: 이 장은 <code>Gemini CLI</code>가 전문성과 개입 지점을 어떻게 확장 가능한 구조로 분해했는지를 다룬다. 대상 독자는 giant system prompt와 설정 플래그 대신, 확장성 있는 로더와 이벤트 시스템을 설계하고 싶은 사람이다.</p></blockquote>
+<h3 id="이-장의-질문">이 장의 질문</h3>
+<p><code>Gemini CLI</code>는 전문성, 개입, 배포를 어떻게 서로 다른 제어점으로 나누는가?</p>
+<p>시스템이 커질수록 모든 것을 기본 프롬프트와 설정 파일에 밀어 넣고 싶어진다. 하지만 그렇게 하면 곧 두 가지 문제가 온다.</p>
+<ol><li>기본 컨텍스트가 너무 무거워진다.</li><li>어떤 종류의 확장을 어디에 붙여야 하는지 경계가 흐려진다.</li></ol>
+<p><code>Gemini CLI</code>는 여기에 대해 비교적 선명한 분해를 택한다.</p>
+<ul><li>전문성은 <code>skill</code></li><li>개입 지점은 <code>hook</code></li><li>배포 경로는 <code>extension</code></li></ul>
+<h3 id="시스템-지도">시스템 지도</h3>
+<div class="diagram"><pre class="mermaid">flowchart LR
+    A[Built-in Skills] --&gt; S[SkillManager]
+    B[Extension Skills] --&gt; S
+    C[User Skills] --&gt; S
+    D[Workspace Skills] --&gt; S
+    S --&gt; P[PromptProvider: skill metadata]
+    P --&gt; T[activate_skill]
+    E[HookRegistry] --&gt; H[HookSystem]
+    F[HookRunner] --&gt; H
+    G[HookPlanner] --&gt; H
+    H --&gt; R[Before/After Agent, Model, Tool Selection]</pre></div>
+<p><strong>그림 7-1.</strong> <code>Gemini CLI</code>는 &quot;전문성 로딩&quot;과 &quot;이벤트 개입&quot;을 같은 메커니즘으로 처리하지 않는다. skill과 hook은 서로 다른 역할을 맡는다.</p>
+<h3 id="코드-앵커">코드 앵커</h3>
+<h4 id="7-1-skill은-우선순위가-있는-발견-시스템이다">7.1 skill은 우선순위가 있는 발견 시스템이다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts</code></a>의 <code>discoverSkills()</code>를 보면, skill은 단순 디렉터리 스캔이 아니다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts:43-92</code></a>).</p>
+<p>실제 discovery 순서는 다음과 같다.</p>
+<ol><li>built-in skills (<code>54-55</code>)</li><li>extension skills (<code>57-62</code>)</li><li>user skills (<code>64-72</code>)</li><li>workspace skills (<code>74-91</code>)</li></ol>
+<p>더 중요한 건 신뢰 경계다. workspace skills는 trusted folder가 아니면 아예 읽지 않는다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts:74-80</code></a>). 즉, 로컬 저장소 안에 들어 있는 skill은 매우 강한 지시 수단이기 때문에 기본적으로 신뢰 여부를 먼저 본다.</p>
+<p>이건 원칙적으로 맞는 설계다. 로컬 파일 기반 확장은 편리하지만, 동시에 가장 쉬운 프롬프트 인젝션 경로이기도 하기 때문이다.</p>
+<p>핵심 소스는 discovery precedence와 trusted folder gate를 한 함수 안에 그대로 보여 준다.</p>
+<pre class="code-block"><code class="language-typescript">async discoverSkills(
+  storage: Storage,
+  extensions: GeminiCLIExtension[] = [],
+  isTrusted: boolean = false,
+): Promise&lt;void&gt; {
+  this.clearSkills();
+
+  await this.discoverBuiltinSkills();
+
+  for (const extension of extensions) {
+    if (extension.isActive &amp;&amp; extension.skills) {
+      this.addSkillsWithPrecedence(extension.skills);
+    }
+  }
+
+  const userSkills = await loadSkillsFromDir(Storage.getUserSkillsDir());
+  this.addSkillsWithPrecedence(userSkills);
+
+  const userAgentSkills = await loadSkillsFromDir(
+    Storage.getUserAgentSkillsDir(),
+  );
+  this.addSkillsWithPrecedence(userAgentSkills);
+
+  if (!isTrusted) {
+    debugLogger.debug(
+      &#x27;Workspace skills disabled because folder is not trusted.&#x27;,
+    );
+    return;
+  }
+
+  const projectSkills = await loadSkillsFromDir(
+    storage.getProjectSkillsDir(),
+  );
+  this.addSkillsWithPrecedence(projectSkills);
+
+  const projectAgentSkills = await loadSkillsFromDir(
+    storage.getProjectAgentSkillsDir(),
+  );
+  this.addSkillsWithPrecedence(projectAgentSkills);
+}</code></pre>
+<h4 id="7-2-충돌은-우선순위에-따라-덮고-경고는-남긴다">7.2 충돌은 우선순위에 따라 덮고, 경고는 남긴다</h4>
+<p><code>addSkillsWithPrecedence()</code>는 skill 이름을 key로 map을 만들고, 같은 이름이 오면 새 skill로 덮는다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts:117-140</code></a>).</p>
+<p>흥미로운 점은 경고 정책이다.</p>
+<ul><li>built-in skill이 덮이면 debug warning을 남긴다 (<code>125-129</code>)</li><li>일반 skill 충돌이면 user-facing warning feedback을 낸다 (<code>130-134</code>)</li></ul>
+<p>즉, <code>Gemini CLI</code>는 충돌을 완전히 금지하지 않는다. 대신 override를 허용하되, 그 사실을 눈에 띄게 남긴다. 실전 확장 시스템에서 필요한 절충이다.</p>
+<p>덮어쓰기 정책은 짧다. 같은 이름은 새 정의가 이기지만, built-in override와 일반 충돌은 다른 채널로 경고한다.</p>
+<pre class="code-block"><code class="language-typescript">private addSkillsWithPrecedence(newSkills: SkillDefinition[]): void {
+  const skillMap = new Map&lt;string, SkillDefinition&gt;(
+    this.skills.map((s) =&gt; [s.name, s]),
+  );
+
+  for (const newSkill of newSkills) {
+    const existingSkill = skillMap.get(newSkill.name);
+    if (existingSkill &amp;&amp; existingSkill.location !== newSkill.location) {
+      if (existingSkill.isBuiltin) {
+        debugLogger.warn(
+          `Skill &quot;${newSkill.name}&quot; from &quot;${newSkill.location}&quot; is overriding the built-in skill.`,
+        );
+      } else {
+        coreEvents.emitFeedback(
+          &#x27;warning&#x27;,
+          `Skill conflict detected: &quot;${newSkill.name}&quot; from &quot;${newSkill.location}&quot; is overriding the same skill from &quot;${existingSkill.location}&quot;.`,
+        );
+      }
+    }
+    skillMap.set(newSkill.name, newSkill);
+  }
+
+  this.skills = Array.from(skillMap.values());
+}</code></pre>
+<h4 id="7-3-활성화-전까지는-메타데이터만-싣는-progressive-disclosure-구조다">7.3 활성화 전까지는 메타데이터만 싣는 progressive disclosure 구조다</h4>
+<p>공식 문서 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/cli/skills.md"><code>docs/cli/skills.md</code></a>는 skill을 일반 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md"><code>GEMINI.md</code></a>와 달리 on-demand expertise로 설명한다. 이름과 설명만 초기 시스템 프롬프트에 들어가고, 실제 <a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/.gemini/skills/docs-writer/SKILL.md"><code>SKILL.md</code></a> 본문과 자원은 <code>activate_skill</code> 도구를 통해 뒤늦게 로드된다고 적는다.</p>
+<p>이 설명은 구현과 정확히 맞물린다.</p>
+<ul><li><code>PromptProvider</code>는 skill의 name/description/location 메타데이터만 노출한다</li></ul>
+<p>(<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/prompts/promptProvider.ts"><code>packages/core/src/prompts/promptProvider.ts:161-170</code></a>).</p>
+<ul><li><code>SkillManager.getSkills()</code>는 비활성 skill을 걸러낸 현재 활성 skill 목록만</li></ul>
+<p>제공한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts:145-155</code></a>).</p>
+<ul><li>실제 activation은 별도 tool과 승인 흐름을 통해 일어난다.</li></ul>
+<p>이 구조의 장점은 분명하다. 기본 프롬프트를 얇게 유지하면서도, 필요할 때만 전문성을 깊게 로드할 수 있다.</p>
+<h4 id="7-4-hooksystem은-하나의-클래스가-아니라-작은-런타임-묶음이다">7.4 HookSystem은 하나의 클래스가 아니라 작은 런타임 묶음이다</h4>
+<p><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts"><code>packages/core/src/hooks/hookSystem.ts</code></a>는 훅을 단순 &quot;스크립트 실행기&quot;로 다루지 않는다. 생성자에서 다섯 컴포넌트를 조합한다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts"><code>packages/core/src/hooks/hookSystem.ts:151-170</code></a>).</p>
+<ul><li><code>HookRegistry</code></li><li><code>HookRunner</code></li><li><code>HookAggregator</code></li><li><code>HookPlanner</code></li><li><code>HookEventHandler</code></li></ul>
+<p>이 분해는 중요하다. 등록, 실행, 병합, 계획, 이벤트 중개는 실제로 다른 책임이다. 훅이 많아질수록 이 구분이 없으면 시스템이 빠르게 지저분해진다.</p>
+<p><code>HookSystem</code> 생성자는 이 분해를 직접 보여 준다. 훅은 command runner 하나가 아니라 작은 런타임 묶음이다.</p>
+<pre class="code-block"><code class="language-typescript">export class HookSystem {
+  private readonly hookRegistry: HookRegistry;
+  private readonly hookRunner: HookRunner;
+  private readonly hookAggregator: HookAggregator;
+  private readonly hookPlanner: HookPlanner;
+  private readonly hookEventHandler: HookEventHandler;
+
+  constructor(config: Config) {
+    this.hookRegistry = new HookRegistry(config);
+    this.hookRunner = new HookRunner(config);
+    this.hookAggregator = new HookAggregator();
+    this.hookPlanner = new HookPlanner(this.hookRegistry);
+    this.hookEventHandler = new HookEventHandler(
+      config,
+      this.hookPlanner,
+      this.hookRunner,
+      this.hookAggregator,
+    );
+  }
+}</code></pre>
+<p>또 하나 중요한 디테일은 <code>toSerializableDetails()</code>다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts"><code>packages/core/src/hooks/hookSystem.ts:84-129</code></a>). 도구 확인 상세를 훅에 넘길 때 직렬화 가능한 값만 남겨 내부 함수 포인터를 제거한다. 즉, 훅은 런타임 내부 객체를 직접 공유하지 않고, 안정된 데이터 형태를 통해 소통한다.</p>
+<h4 id="7-5-훅은-실제-제어면에-들어와-있다">7.5 훅은 실제 제어면에 들어와 있다</h4>
+<p><code>HookSystem</code>이 노출하는 이벤트 surface를 보면 훅의 위상이 분명해진다.</p>
+<ul><li>session start/end (<code>222-233</code>)</li><li>pre-compress (<code>235-239</code>)</li><li>before/after agent (<code>241-259</code>)</li><li>before/after model (<code>261-352</code>)</li><li>before tool selection (<code>354-380</code>)</li></ul>
+<p>특히 <code>fireBeforeModelEvent()</code>와 <code>fireAfterModelEvent()</code>는 흥미롭다. 훅은 단순 notification만 하는 것이 아니라, 요청을 차단하거나 synthetic response를 주입하거나, 수정된 model/config/contents를 돌려줄 수 있다 (<a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts"><code>packages/core/src/hooks/hookSystem.ts:261-347</code></a>). 즉, 훅은 진짜 운영 개입 지점이다.</p>
+<p>아래 발췌는 훅이 모델 요청을 실제로 바꿀 수 있음을 보여 준다. 차단, synthetic response, model/config/contents 수정이 모두 반환 경로에 있다.</p>
+<pre class="code-block"><code class="language-typescript">async fireBeforeModelEvent(
+  llmRequest: GenerateContentParameters,
+): Promise&lt;BeforeModelHookResult&gt; {
+  try {
+    const result =
+      await this.hookEventHandler.fireBeforeModelEvent(llmRequest);
+    const hookOutput = result.finalOutput;
+
+    if (hookOutput?.shouldStopExecution()) {
+      return {
+        blocked: true,
+        stopped: true,
+        reason: hookOutput.getEffectiveReason(),
+      };
+    }
+
+    const blockingError = hookOutput?.getBlockingError();
+    if (blockingError?.blocked) {
+      const beforeModelOutput = hookOutput as BeforeModelHookOutput;
+      const syntheticResponse = beforeModelOutput.getSyntheticResponse();
+      return {
+        blocked: true,
+        reason:
+          hookOutput?.getEffectiveReason() || &#x27;Model call blocked by hook&#x27;,
+        syntheticResponse,
+      };
+    }
+
+    if (hookOutput) {
+      const beforeModelOutput = hookOutput as BeforeModelHookOutput;
+      const modifiedRequest =
+        beforeModelOutput.applyLLMRequestModifications(llmRequest);
+      return {
+        blocked: false,
+        modifiedModel: modifiedRequest?.model,
+        modifiedConfig: modifiedRequest?.config,
+        modifiedContents: modifiedRequest?.contents,
+      };
+    }
+
+    return { blocked: false };
+  } catch (error) {
+    debugLogger.debug(`BeforeModelHookEvent failed:`, error);
+    return { blocked: false };
+  }
+}</code></pre>
+<h3 id="런타임-의미">런타임 의미</h3>
+<div class="table-wrap"><table><thead><tr><th>수준</th><th>내용</th><th>근거</th></tr></thead><tbody><tr><td><code>Confirmed</code></td><td>skill discovery는 built-in -&gt; extension -&gt; user -&gt; workspace 순으로 진행되고, workspace는 trusted folder일 때만 활성화된다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts"><code>packages/core/src/skills/skillManager.ts:43-92</code></a></td></tr><tr><td><code>Observed</code></td><td>공식 문서는 skill을 on-demand expertise, progressive disclosure 구조로 설명한다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/cli/skills.md"><code>docs/cli/skills.md</code></a></td></tr><tr><td><code>Confirmed</code></td><td>HookSystem은 registry/runner/aggregator/planner/event handler의 조합이다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts"><code>packages/core/src/hooks/hookSystem.ts:151-170</code></a></td></tr><tr><td><code>Confirmed</code></td><td>훅은 model request/response, tool selection, agent lifecycle에 실제로 개입할 수 있다</td><td><a class="source-code" href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts"><code>packages/core/src/hooks/hookSystem.ts:241-380</code></a></td></tr><tr><td><code>Inferred</code></td><td><code>Gemini CLI</code>의 확장성은 &quot;더 많은 기능&quot;보다 &quot;서로 다른 종류의 개입 지점을 분리하는 것&quot;에 가깝다</td><td>skill/hook 구조 종합 해석</td></tr></tbody></table></div>
+<h3 id="구축자-교훈">구축자 교훈</h3>
+<h4 id="패턴-1-전문성은-기본-프롬프트에-다-넣지-말고-지연-로딩하라">패턴 1: 전문성은 기본 프롬프트에 다 넣지 말고 지연 로딩하라</h4>
+<p>skill은 context 절약 장치이기도 하다. 메타데이터만 기본 프롬프트에 싣고, 실제 절차와 자료는 activation 시점에만 가져오면 된다.</p>
+<h4 id="패턴-2-훅은-이벤트-이름-몇-개로-끝나지-않는다">패턴 2: 훅은 이벤트 이름 몇 개로 끝나지 않는다</h4>
+<p>실전 훅 시스템은 registry, planner, runner, aggregator가 필요하다. 그래야 훅이 많아져도 의미론이 무너지지 않는다.</p>
+<h4 id="패턴-3-로컬-확장은-반드시-신뢰-경계를-동반해야-한다">패턴 3: 로컬 확장은 반드시 신뢰 경계를 동반해야 한다</h4>
+<p>workspace skill은 편리하지만 동시에 강력하다. trusted folder 게이트 없이 열어 두면 곧 보안 문제가 된다.</p>
+<h3 id="요약">요약</h3>
+<p><code>Gemini CLI</code>는 전문성, 개입, 배포를 각각 skill, hook, extension 경로로 분해한다. 이 덕분에 시스템은 커져도 &quot;기본 프롬프트 비대화&quot;나 &quot;설정 파일 만능주의&quot;로 무너지지 않는다. 좋은 확장성은 기능을 더 붙이는 능력이 아니라, 서로 다른 제어점을 구분해 설계하는 능력이라는 점이 여기서 드러난다.</p>
+<p>다음 장에서는 이 확장 구조가 서브에이전트, 모델 라우팅, 원격 에이전트까지 어떻게 이어지는지 본다.</p></div>
+  
+<section class="source-references" id="source-references">
+  <h2>이 장의 실제 소스 참조</h2>
+  <p>본문의 코드 경로 중 현재 fork에 존재하는 항목만 실제 GitHub 소스로 연결했습니다. <code>Latest</code>는 <code>main</code>, <code>Edition</code>은 이 온라인판 생성 시점의 snapshot입니다.</p>
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>원고 경로</th><th>현재 fork 경로</th><th>링크</th></tr></thead>
+    <tbody><tr><td><code>SKILL.md</code></td><td><code>.gemini/skills/docs-writer/SKILL.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/.gemini/skills/docs-writer/SKILL.md">Latest</a></td></tr><tr><td><code>activate-skill.ts</code></td><td><code>packages/core/src/tools/activate-skill.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/activate-skill.ts">Latest</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+<div class="table-wrap source-table">
+  <table>
+    <thead><tr><th>경로</th><th>Latest</th><th>Edition</th></tr></thead>
+    <tbody><tr><td><code>.gemini/skills/docs-writer/SKILL.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/.gemini/skills/docs-writer/SKILL.md">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/.gemini/skills/docs-writer/SKILL.md">Edition</a></td></tr><tr><td><code>GEMINI.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/GEMINI.md">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/GEMINI.md">Edition</a></td></tr><tr><td><code>docs</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/docs">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs">Edition</a></td></tr><tr><td><code>docs/cli/skills.md</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/docs/cli/skills.md">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/docs/cli/skills.md">Edition</a></td></tr><tr><td><code>packages/cli</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/cli">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/cli">Edition</a></td></tr><tr><td><code>packages/core</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/main/packages/core">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/tree/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core">Edition</a></td></tr><tr><td><code>packages/core/src/hooks/hookSystem.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/hooks/hookSystem.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/hooks/hookSystem.ts">Edition</a></td></tr><tr><td><code>packages/core/src/prompts/promptProvider.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/prompts/promptProvider.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/prompts/promptProvider.ts">Edition</a></td></tr><tr><td><code>packages/core/src/skills/skillLoader.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillLoader.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/skills/skillLoader.ts">Edition</a></td></tr><tr><td><code>packages/core/src/skills/skillManager.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/skills/skillManager.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/skills/skillManager.ts">Edition</a></td></tr><tr><td><code>packages/core/src/tools/activate-skill.ts</code></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/main/packages/core/src/tools/activate-skill.ts">Latest</a></td><td><a href="https://github.com/nfbs2000/speaky-gemini-cli/blob/d845bc5d45adad7d7664d9790e5cdbe3ccf1de0d/packages/core/src/tools/activate-skill.ts">Edition</a></td></tr></tbody>
+  </table>
+</div>
+
+  
+</section>
+
+  <nav class="chapter-nav" aria-label="장 이동"><a class="nav-card" href="ch21.html"><span>이전</span><strong>21장: Effort, Fast Mode, Thinking</strong></a><a class="nav-card" href="ch22b.html"><span>다음</span><strong>22b장: Extensions 시스템 — 패키징에서 마켓플레이스 확장까지</strong></a></nav>
+</article>
+</main>
+    </div>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        themeVariables: {
+          background: "#fffefa",
+          primaryColor: "#eef1ee",
+          primaryTextColor: "#191817",
+          primaryBorderColor: "#d9d1c3",
+          lineColor: "#1f6f8b",
+          secondaryColor: "#e9f1ee",
+          tertiaryColor: "#f7efe5",
+          fontFamily: "Inter, system-ui, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>
